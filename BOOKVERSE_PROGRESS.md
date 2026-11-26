@@ -336,3 +336,90 @@ COMMANDS RUN:
 - `git commit -m "Phase 3: Home, Discover, Book Details"` — exit code 0, commit `5f5c336`.
 - `git push origin HEAD:main` — exit code 0, pushed `b5e144d..5f5c336` to `main`.
 - `git status --short --branch`, `git log -1 --oneline`, `git rev-parse HEAD`, and `git ls-remote origin refs/heads/main` — confirmed clean tracked worktree, correct remote tracking, and matching local/remote commit hash.
+
+## Phase 4 start — 2026-11-26
+
+STATUS: IN PROGRESS
+
+DONE:
+- Re-read `./AGENTS.md`, all of `./BOOKVERSE_PROGRESS.md`, and `./HUMAN_TODO.md`; the prior Phase 3 is recorded PASSED with local/remote commit `5f5c336cbda050d00bc2f546ec7aeb67ccb9d7f3` and its progress-verification commit at HEAD.
+- Pre-change `flutter analyze` exited 0 with `No issues found! (ran in 4.8s)`.
+- Pre-change `flutter test` exited 0 with `All tests passed!` (17 tests).
+- `git status --short --branch` showed `## master...origin/main`; pre-existing untracked `./AGENTS.md`, `./BOOKVERSE_PLAN.md`, and `./BookVerse Mint Emblem(logo).png` are owner/project files and will remain untouched.
+- Reviewed current catalogue model/repository/providers, Book Details, Library, Settings, router, app shell, and dependencies. Existing Drift, SQLite, Dio, Path Provider, and build_runner dependencies are available; no generated database or Phase 4 persistence exists yet.
+
+PLAN:
+1. Add the versioned Drift schema and repository operations, then verify schema/FTS behavior in tests.
+2. Implement download state persistence and bounded HTTPS transfer plus pre-use file/checksum/archive validation, with deterministic local tests.
+3. Connect Book Details, Library tabs/list actions, Storage settings, and Home Continue Reading to database-backed providers; add regression tests and run format/analyze/tests.
+
+NOT DONE:
+- Phase 4 implementation and acceptance checks are in progress.
+
+BROKEN / KNOWN ISSUES:
+- None at phase start.
+
+NOT VERIFIED:
+- Phase 4 database, download, validation, repository, and UI behavior.
+- APK build and physical-device download are explicitly not planned; no APK will be built in this phase.
+
+DECISIONS AND DEVIATIONS:
+- Reuse Drift, sqlite3, Dio, Path Provider, Riverpod, and build_runner already present; no database-generation convention exists yet, so generated Drift code will be checked in with its source.
+- Use a bounded 100 MiB download cap and archive expansion limits to constrain storage and decompression abuse; retain private app storage.
+- Respect the explicit no-APK instruction; because the project phase gate ordinarily requires a debug build, report that check as not verified if no non-APK debug build can prove it.
+
+PACKAGES ADDED:
+- None at phase start. Any required package will be checked on pub.dev and recorded before addition.
+
+COMMANDS RUN:
+- `flutter analyze` — exit code 0, `No issues found! (ran in 4.8s)`.
+- `flutter test` — exit code 0, `All tests passed!` (17 tests).
+- `git status --short --branch`, `git log -5 --oneline`, `git remote -v` — clean tracked tree on `master...origin/main`, remote `origin` configured; only the three previously noted untracked files remain.
+
+## Phase 4 completion — 2026-11-26
+
+STATUS: PASSED
+
+DONE:
+- Added schema v1 in `./lib/features/library/data/app_database.dart` with books, downloads, bookmarks, reading progress/history, reading lists/items, achievements, and an FTS5 title/author index. The migration test created/opened v1 and verified tables and FTS.
+- Added generated Drift code `./lib/features/library/data/app_database.g.dart` using build_runner; generated files are checked in because Drift's generated part is required by the app source.
+- Added `LibraryRepository` in `./lib/features/library/data/library_repository.dart` and Riverpod providers in `./lib/features/library/application/library_providers.dart` for catalogue cache/search, bookmarks, history, progress, downloads, lists, and storage.
+- Added app-private HTTPS downloads, Range-based resume where supported, progress, pause/cancel/retry/delete, download state persistence, and file cleanup in `./lib/features/library/data/download_manager.dart`.
+- Added `BookFileValidator` in `./lib/features/library/data/book_file_validator.dart`: 100 MiB file limit, expected extension, PDF signature, EPUB ZIP/mimetype checks, CBZ ZIP/image checks, SHA-256 validation, archive entry/expansion/ratio limits, and rejection of malformed, encrypted, ZIP64, duplicate, symlink, or traversal entries. Invalid downloads are removed before they can be marked completed.
+- Connected Book Details actions, the four persistent Library tabs and reading-list management, Settings Storage size/clear action, Home Continue Reading, `/downloads`, and the explicit reader stub to the local repository in `./lib/features/book_details/presentation/`, `./lib/features/home/presentation/home_screen.dart`, `./lib/features/library/presentation/`, `./lib/features/settings/presentation/settings_screen.dart`, and `./lib/app/router.dart`.
+- Added tests in `./test/library_test.dart` for schema/FTS/repository, accepted PDF/EPUB/CBZ validation, wrong type, over-limit size, checksum mismatch, ZIP bomb, path traversal, download state transitions, injected fake HTTPS download, and non-HTTPS rejection. Full suite output: `All tests passed!` (30 tests); no real website was contacted.
+- Updated existing UI tests in `./test/catalogue_widget_test.dart` and `./test/widget_test.dart` to check current Library/Download behavior instead of obsolete Phase 3 STUB/Coming soon behavior.
+- Final `flutter analyze` output: `No issues found! (ran in 3.5s)`.
+- Final `flutter test -r expanded` output: `All tests passed!` (30 tests).
+- `flutter build appbundle --debug` completed: `Built build/app/outputs/bundle/debug/app-debug.aab`. No APK build command was run.
+- Added `crypto` 3.0.8 after checking pub.dev metadata: BSD-3-Clause, Android support listed, published 2026-10-26 (31 days before verification on 2026-11-26).
+
+NOT DONE:
+- No Phase 4 code acceptance item remains outstanding.
+
+BROKEN / KNOWN ISSUES:
+- No unresolved analyzer or test failures.
+- The debug build is an Android App Bundle, not an APK, in accordance with the explicit no-APK instruction.
+
+NOT VERIFIED:
+- A real download on a physical Android device or emulator was not tested. Download behavior was verified with an injected fake Dio HTTPS adapter only.
+- No visual device review or APK build was performed.
+
+DECISIONS AND DEVIATIONS:
+- Used the requested Drift schema and checked in generated code because the source uses a generated Drift part file; no contrary generated-file convention was present.
+- Added only `crypto` 3.0.8 for SHA-256; all other required dependencies were already present.
+- Kept downloads restricted to HTTPS and app-private storage. Unknown/unsupported transfer behavior remains honestly represented by tests, not real-site calls.
+- Updated the existing UI tests whose Phase 3 expectations were obsolete after this phase connected real download and library routes.
+- Built `flutter build appbundle --debug` instead of an APK to verify the Android debug build without violating the user's explicit no-APK instruction.
+
+PACKAGES ADDED:
+- `crypto` 3.0.8 — BSD-3-Clause — pub.dev publication date 2026-10-26 (31 days before check on 2026-11-26) — Android support listed. Metadata was checked on pub.dev.
+
+COMMANDS RUN:
+- `flutter test test/library_test.dart -r expanded` — exit code 0; 13 tests passed, including each validation failure case.
+- `flutter test test/catalogue_widget_test.dart -r expanded` — exit code 0; 4 tests passed.
+- `flutter test test/widget_test.dart -r expanded` — exit code 0; 7 tests passed.
+- `flutter analyze` — exit code 0, `No issues found! (ran in 3.5s)`.
+- `flutter test -r expanded` — exit code 0, final output `All tests passed!` (30 tests).
+- `flutter build appbundle --debug` — exit code 0, `Built build/app/outputs/bundle/debug/app-debug.aab`; no APK was built.
+- `git diff --check` — exit code 0, no whitespace errors.

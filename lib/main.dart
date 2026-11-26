@@ -17,7 +17,11 @@ void main() {
   };
 
   PlatformDispatcher.instance.onError = (Object error, StackTrace stackTrace) {
-    appLogger.e('Uncaught platform error', error: error, stackTrace: stackTrace);
+    appLogger.e(
+      'Uncaught platform error',
+      error: error,
+      stackTrace: stackTrace,
+    );
     return true;
   };
 

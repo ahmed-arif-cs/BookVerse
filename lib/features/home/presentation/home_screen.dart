@@ -8,6 +8,7 @@ import '../../../features/catalogue/domain/book.dart';
 import '../../../features/catalogue/domain/catalogue_query.dart';
 import '../../../features/catalogue/presentation/catalogue_book_card.dart';
 import '../../../features/catalogue/presentation/catalogue_debug_controls.dart';
+import '../../../features/library/application/library_providers.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_state.dart';
@@ -82,11 +83,12 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _ContinueReadingCard extends StatelessWidget {
+class _ContinueReadingCard extends ConsumerWidget {
   const _ContinueReadingCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<Book?> progress = ref.watch(continueReadingProvider);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,10 +99,27 @@ class _ContinueReadingCard extends StatelessWidget {
                 ?.copyWith(color: AppColors.primaryDark, letterSpacing: 1),
           ),
           const SizedBox(height: AppSpacing.medium),
-          const EmptyState(
-            title: 'Your reading journey starts here',
-            description: 'Books you read will appear here.',
-            icon: Icons.menu_book_outlined,
+          progress.when(
+            loading: () => const LoadingSkeleton(lines: 2),
+            error: (Object error, StackTrace stackTrace) => const EmptyState(
+              title: 'Your reading journey starts here',
+              description: 'Books you read will appear here.',
+              icon: Icons.menu_book_outlined,
+            ),
+            data: (Book? book) => book == null
+                ? const EmptyState(
+                    title: 'Your reading journey starts here',
+                    description: 'Books you read will appear here.',
+                    icon: Icons.menu_book_outlined,
+                  )
+                : ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: Text(book.title),
+                    subtitle: Text(book.authorLabel),
+                    trailing: const Icon(Icons.arrow_forward),
+                    onTap: () => context.push('/reader/${book.id}'),
+                  ),
           ),
         ],
       ),

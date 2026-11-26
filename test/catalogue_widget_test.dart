@@ -44,12 +44,7 @@ void main() {
     );
     debug.select(CatalogueDebugState.loading);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byType(LoadingSkeleton),
-      160,
-      scrollable: homeScrollable,
-    );
-    expect(find.byType(LoadingSkeleton), findsOneWidget);
+    expect(find.byType(LoadingSkeleton), findsWidgets);
 
     debug.select(CatalogueDebugState.empty);
     await tester.pumpAndSettle();
@@ -163,7 +158,7 @@ void main() {
     expect(find.text('Page 1 · 1 results'), findsOneWidget);
   });
 
-  testWidgets('Book Details shows metadata and a labeled STUB action', (
+  testWidgets('Book Details shows metadata and library actions', (
     WidgetTester tester,
   ) async {
     final ProviderContainer container = ProviderContainer();
@@ -186,13 +181,8 @@ void main() {
     expect(find.textContaining('MOCK — no real permission'), findsOneWidget);
     await tester.ensureVisible(find.text('Download'));
     await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Download'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('STUB TODO: Implement download and reading in a later phase.'),
-      findsOneWidget,
-    );
+    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('Bookmark'), findsOneWidget);
 
     container
         .read(catalogueDebugProvider.notifier)

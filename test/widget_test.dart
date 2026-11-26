@@ -3,7 +3,6 @@ import 'package:bookverse/app/router.dart';
 import 'package:bookverse/core/theme/app_theme.dart';
 import 'package:bookverse/features/settings/application/reduce_effects_provider.dart';
 import 'package:bookverse/shared/widgets/app_card.dart';
-import 'package:bookverse/shared/widgets/empty_state.dart';
 import 'package:bookverse/shared/widgets/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,7 +24,7 @@ void main() {
     expect(find.text('Find a story worth staying for.'), findsOneWidget);
     expect(find.byType(AppCard), findsWidgets);
     expect(find.byType(GlassContainer), findsWidgets);
-    expect(find.byType(EmptyState), findsOneWidget);
+    expect(find.text('CONTINUE READING'), findsOneWidget);
   });
 
   testWidgets('drawer closes from outside tap and Android back', (
@@ -95,8 +94,10 @@ void main() {
         reason: '$title should navigate to $location',
       );
       expect(find.byKey(const ValueKey<String>('drawer-Home')), findsNothing);
-      if (title == 'Downloads' ||
-          title == 'Achievements' ||
+      if (title == 'Downloads') {
+        expect(find.text('Downloaded'), findsOneWidget);
+      }
+      if (title == 'Achievements' ||
           title == 'Help and Support' ||
           title == 'About') {
         expect(find.text('Coming soon'), findsOneWidget);

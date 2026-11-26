@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/book_details/presentation/book_details_screen.dart';
+import '../features/book_details/presentation/reader_stub_screen.dart';
 import '../features/discover/presentation/discover_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/library/presentation/library_screen.dart';
@@ -34,9 +35,14 @@ final GoRouter appRouter = GoRouter(
                       ),
                 ),
                 GoRoute(
+                  path: 'reader/:bookId',
+                  builder: (BuildContext context, GoRouterState state) =>
+                      ReaderStubScreen(bookId: state.pathParameters['bookId']!),
+                ),
+                GoRoute(
                   path: 'downloads',
                   builder: (BuildContext context, GoRouterState state) =>
-                      const FeaturePlaceholderScreen(title: 'Downloads'),
+                      const LibraryScreen(),
                 ),
                 GoRoute(
                   path: 'achievements',
