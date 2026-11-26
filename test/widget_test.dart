@@ -3,8 +3,8 @@ import 'package:bookverse/app/router.dart';
 import 'package:bookverse/core/theme/app_theme.dart';
 import 'package:bookverse/features/settings/application/reduce_effects_provider.dart';
 import 'package:bookverse/shared/widgets/app_card.dart';
+import 'package:bookverse/shared/widgets/empty_state.dart';
 import 'package:bookverse/shared/widgets/glass_container.dart';
-import 'package:bookverse/shared/widgets/pill_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,10 +22,10 @@ void main() {
     await _pumpBookVerse(tester);
 
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('Make room for\na new world.'), findsOneWidget);
+    expect(find.text('Find a story worth staying for.'), findsOneWidget);
     expect(find.byType(AppCard), findsWidgets);
     expect(find.byType(GlassContainer), findsWidgets);
-    expect(find.byType(PillButton), findsOneWidget);
+    expect(find.byType(EmptyState), findsOneWidget);
   });
 
   testWidgets('drawer closes from outside tap and Android back', (

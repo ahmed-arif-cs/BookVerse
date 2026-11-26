@@ -47,8 +47,13 @@ class AppShell extends StatelessWidget {
                   icon: const Icon(Icons.menu),
                 ),
               ),
-              title: Text(_titleFor(location.path)),
+              title: _appBarTitle(context, location.path),
               actions: <Widget>[
+                IconButton(
+                  tooltip: 'Search catalogue',
+                  onPressed: () => context.go('/discover'),
+                  icon: const Icon(Icons.search),
+                ),
                 Padding(
                   padding: const EdgeInsetsDirectional.only(
                     end: AppSpacing.large,
@@ -123,7 +128,35 @@ class AppShell extends StatelessWidget {
     );
   }
 
+  Widget _appBarTitle(BuildContext context, String path) {
+    if (path != '/') {
+      return Text(_titleFor(path));
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        const Icon(Icons.auto_stories_outlined, color: AppColors.primaryDark),
+        const SizedBox(width: AppSpacing.small),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text('BookVerse', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'LOGO PLACEHOLDER',
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   String _titleFor(String path) {
+    if (path.startsWith('/book/')) {
+      return 'Book Details';
+    }
     if (path == '/') {
       return 'Home';
     }

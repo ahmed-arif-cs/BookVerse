@@ -1,122 +1,248 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../features/catalogue/application/catalogue_providers.dart';
+import '../../../features/catalogue/domain/book.dart';
+import '../../../features/catalogue/domain/catalogue_query.dart';
+import '../../../features/catalogue/presentation/catalogue_book_card.dart';
+import '../../../features/catalogue/presentation/catalogue_debug_controls.dart';
 import '../../../shared/widgets/app_card.dart';
+import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/error_state.dart';
+import '../../../shared/widgets/loading_skeleton.dart';
 import '../../../shared/widgets/pill_button.dart';
 import '../../../shared/widgets/section_header.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final BookLanguage? language = ref.watch(homeLanguageProvider);
+    final AsyncValue<CatalogueHome> catalogue = ref.watch(
+      homeCatalogueProvider(language),
+    );
+    final CatalogueDebugState debugState = ref.watch(catalogueDebugProvider);
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.pageHorizontal,
-        AppSpacing.xlarge,
+        AppSpacing.large,
         AppSpacing.pageHorizontal,
         AppSpacing.xxlarge,
       ),
       children: <Widget>[
+        const CatalogueDebugControls(),
         Text(
           'YOUR PERSONAL READING SPACE',
           style: Theme.of(context).textTheme.labelLarge
               ?.copyWith(color: AppColors.primaryDark, letterSpacing: 1.4),
         ),
-        const SizedBox(height: AppSpacing.medium),
-        Text(
-          'Make room for\na new world.',
-          style: Theme.of(context).textTheme.displaySmall,
-        ),
         const SizedBox(height: AppSpacing.small),
         Text(
-          'A quieter place for the stories you love.',
-          style: Theme.of(context).textTheme.bodyLarge,
+          'Find a story worth staying for.',
+          style: Theme.of(context).textTheme.headlineMedium,
         ),
-        const SizedBox(height: AppSpacing.xlarge),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.medium,
-                  vertical: AppSpacing.small,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.secondary,
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                ),
-                child: Text(
-                  'A FRESH START',
-                  style: Theme.of(context).textTheme.labelLarge
-                      ?.copyWith(color: AppColors.deepTeal, letterSpacing: 0.8),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.large),
-              Text(
-                'Your next favorite is out there.',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.small),
-              Text(
-                'Explore the shelves and find a story worth staying up for.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.large),
-              PillButton(
-                label: 'Explore books',
-                icon: Icons.arrow_forward,
-                onPressed: () => context.go('/discover'),
-              ),
-            ],
+        const SizedBox(height: AppSpacing.large),
+        const _ContinueReadingCard(),
+        const SizedBox(height: AppSpacing.large),
+        _LanguageChips(
+          selected: language,
+          onSelected: (BookLanguage? value) =>
+              ref.read(homeLanguageProvider.notifier).select(value),
+        ),
+        const SizedBox(height: AppSpacing.large),
+        if (debugState == CatalogueDebugState.loading)
+          const LoadingSkeleton(lines: 5)
+        else if (debugState == CatalogueDebugState.empty)
+          const EmptyState(
+            title: 'No books to show',
+            description: 'Try another language or check back later.',
+          )
+        else if (debugState == CatalogueDebugState.error)
+          _HomeErrorState(onRetry: () => _retryHome(ref, language))
+        else
+          catalogue.when(
+            loading: () => const LoadingSkeleton(lines: 5),
+            error: (Object error, StackTrace stackTrace) =>
+                _HomeErrorState(onRetry: () => _retryHome(ref, language)),
+            data: (CatalogueHome home) => _HomeShelves(
+              home: home,
+              showOffline: debugState == CatalogueDebugState.offline,
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.xxlarge),
-        const SectionHeader(title: 'Your reading nook'),
-        const SizedBox(height: AppSpacing.medium),
-        AppCard(
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.secondary,
-                  borderRadius: BorderRadius.circular(AppRadii.card),
-                ),
-                child: const Icon(
-                  Icons.auto_stories_outlined,
-                  color: AppColors.deepTeal,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.large),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'Your shelves are ready',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.xsmall),
-                    Text(
-                      'Books you keep will live here.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'Open library',
-                onPressed: () => context.go('/library'),
-                icon: const Icon(Icons.arrow_forward),
-              ),
-            ],
-          ),
-        ),
       ],
+    );
+  }
+
+  void _retryHome(WidgetRef ref, BookLanguage? language) {
+    ref.invalidate(homeCatalogueProvider(language));
+  }
+}
+
+class _ContinueReadingCard extends StatelessWidget {
+  const _ContinueReadingCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'CONTINUE READING',
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: AppColors.primaryDark, letterSpacing: 1),
+          ),
+          const SizedBox(height: AppSpacing.medium),
+          const EmptyState(
+            title: 'Your reading journey starts here',
+            description: 'Books you read will appear here.',
+            icon: Icons.menu_book_outlined,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LanguageChips extends StatelessWidget {
+  const _LanguageChips({required this.selected, required this.onSelected});
+
+  final BookLanguage? selected;
+  final ValueChanged<BookLanguage?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppSpacing.small,
+      children: <Widget>[
+        for (final (String label, BookLanguage? language)
+            in <(String, BookLanguage?)>[
+              ('All', null),
+              ('Urdu', BookLanguage.ur),
+              ('English', BookLanguage.en),
+            ])
+          FilterChip(
+            label: Text(label),
+            selected: selected == language,
+            onSelected: (bool value) {
+              if (value) {
+                onSelected(language);
+              }
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _HomeShelves extends StatelessWidget {
+  const _HomeShelves({required this.home, required this.showOffline});
+
+  final CatalogueHome home;
+  final bool showOffline;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (showOffline)
+          const _OfflineNotice(
+            message: 'Offline simulation · showing MOCK fixtures',
+          ),
+        _Shelf(title: 'Recently Added', books: home.recentlyAdded),
+        const SizedBox(height: AppSpacing.large),
+        _Shelf(title: 'Urdu Classics', books: home.urduClassics),
+        const SizedBox(height: AppSpacing.large),
+        _Shelf(title: 'Free English Novels', books: home.freeEnglishNovels),
+      ],
+    );
+  }
+}
+
+class _Shelf extends StatelessWidget {
+  const _Shelf({required this.title, required this.books});
+
+  final String title;
+  final List<Book> books;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SectionHeader(title: title),
+        const SizedBox(height: AppSpacing.small),
+        if (books.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.large),
+            child: Text('No sample items in this shelf.'),
+          )
+        else
+          SizedBox(
+            height: 224,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: books.length,
+              separatorBuilder: (BuildContext context, int index) =>
+                  const SizedBox(width: AppSpacing.small),
+              itemBuilder: (BuildContext context, int index) {
+                final Book book = books[index];
+                return SizedBox(
+                  width: 148,
+                  child: CatalogueBookCard(
+                    book: book,
+                    compact: true,
+                    onTap: () => context.push('/book/${book.id}'),
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _HomeErrorState extends StatelessWidget {
+  const _HomeErrorState({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        const ErrorState(
+          title: 'Could not load the catalogue',
+          description: 'Please try again.',
+        ),
+        PillButton(label: 'Retry', onPressed: onRetry),
+      ],
+    );
+  }
+}
+
+class _OfflineNotice extends StatelessWidget {
+  const _OfflineNotice({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: AppSpacing.large),
+      padding: const EdgeInsets.all(AppSpacing.medium),
+      decoration: BoxDecoration(
+        color: AppColors.secondary,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+      ),
+      child: Text(message, style: Theme.of(context).textTheme.labelLarge),
     );
   }
 }

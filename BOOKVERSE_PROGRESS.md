@@ -226,3 +226,83 @@ COMMANDS RUN:
 - `git push` — exit code 128; error stated that the upstream branch name did not match local `master` and recommended `git push origin HEAD:main`.
 - `git push origin HEAD:main` — exit code 0; pushed `1340776` to `origin/main`.
 - `git status --short --branch` and `git log -3 --oneline` — confirmed tracking and the Phase 1 and Phase 2 commits.
+
+## Phase 3 start — 2026-11-26
+
+STATUS: IN PROGRESS
+
+DONE:
+- Re-read `./AGENTS.md`, the complete `./BOOKVERSE_PROGRESS.md`, and `./HUMAN_TODO.md`; Phase 2 is recorded as PASSED.
+- Regression `flutter analyze` output: `No issues found! (ran in 5.1s)`.
+- Regression `flutter test` output: `All tests passed!` (7 tests).
+- Inspected the Phase 2 router, app shell, theme, reusable states, Home/Discover/Library/Settings screens, tests, and dependencies.
+- `git status --short --branch` confirmed local `master...origin/main`; existing untracked `AGENTS.md`, `BOOKVERSE_PLAN.md`, and `BookVerse Mint Emblem(logo).png` will be left untouched.
+
+NOT DONE:
+- Phase 3 implementation and acceptance checks are in progress.
+
+BROKEN / KNOWN ISSUES:
+- None identified at phase start.
+
+NOT VERIFIED:
+- Phase 3 behaviors and tests have not yet been implemented or verified.
+- APK build and visual device review are intentionally not planned; the user explicitly prohibited an APK build.
+
+DECISIONS AND DEVIATIONS:
+- Reuse existing dependencies; no new package is currently needed.
+- The fixture books will be explicitly labeled MOCK and use non-real mock licensing/permission metadata. No real content or source URL will be used.
+- Respect the user instruction not to build an APK.
+
+PACKAGES ADDED:
+- None.
+
+COMMANDS RUN:
+- `flutter analyze` — exit code 0, `No issues found! (ran in 5.1s)`.
+- `flutter test` — exit code 0, 7 tests, `All tests passed!`.
+- `git status --short --branch` and `git log -3 --oneline` — confirmed branch tracking and pre-existing untracked files.
+
+## Phase 3 completion — 2026-11-26
+
+STATUS: PASSED
+
+DONE:
+- Added immutable `Book` parsing/serialization and required-field validation for `source`, `license`, `attribution`, and `permissionStatus` in `./lib/features/catalogue/domain/book.dart`; unit tests cover valid round-trip, absent/blank license metadata, and malformed values.
+- Added `CatalogueRepository`, search filters, one-based paging, Home shelf response, and `MockCatalogueRepository` with eight clearly labeled fictional fixtures in `./lib/features/catalogue/domain/` and `./lib/features/catalogue/data/mock_catalogue_repository.dart`.
+- Added Riverpod providers, 300 ms debounced search, language/category/license/format filtering, and paging state in `./lib/features/catalogue/application/catalogue_providers.dart`.
+- Implemented Home shelves/language chips/Continue Reading empty state, Discover results and filters, generated MOCK cover placeholders, debug state controls, and Book Details with source/license/attribution/permission panel and a `STUB TODO` action in `./lib/features/home/`, `./lib/features/discover/`, `./lib/features/catalogue/presentation/`, and `./lib/features/book_details/`.
+- Added the `/book/:bookId` route and Home app-bar logo placeholder/search action in `./lib/app/router.dart` and `./lib/app/app_shell.dart`.
+- Final `flutter analyze` output: `No issues found! (ran in 4.7s)`.
+- Final `flutter test` output: `All tests passed!`; 17 unit/widget tests completed, covering model parsing/rejection, repository filtering/paging, Home and Discover states, debounce, details, and Phase 2 regressions.
+- `flutter build appbundle --debug` succeeded with output `Built build/app/outputs/bundle/debug/app-debug.aab`; no APK build command was run.
+- `git diff --check` exited 0 with no whitespace errors.
+- No package was added.
+
+NOT DONE:
+- Real catalogue data and real/verified book content remain for Phase 8; all current fixtures, licenses, source metadata, descriptions, and covers are MOCK only.
+- Downloading and reading are not implemented; the Book Details action is explicitly labeled `STUB TODO`.
+- Real offline cache integration is not implemented; the offline debug state is an explicit simulation over MOCK fixtures.
+
+BROKEN / KNOWN ISSUES:
+- None known; final analyzer and full test suite passed.
+
+NOT VERIFIED:
+- No screenshot or device/emulator visual review was performed.
+- No APK was built, per the user's instruction. The Android debug App Bundle was built successfully instead.
+- No real catalogue source, permissions, license claims, download flow, or offline persistence was verified; fixtures are fictional MOCK content.
+
+DECISIONS AND DEVIATIONS:
+- Added no packages; the existing Riverpod and GoRouter dependencies were sufficient.
+- Used a clearly marked logo placeholder because the branded asset is not present under `assets/branding/`; the existing logo follow-up in `./HUMAN_TODO.md` remains.
+- Respected the explicit no-APK instruction and verified the Android debug build using `flutter build appbundle --debug`, producing an `.aab` rather than an APK.
+- Offline mode is labeled as a simulation and does not claim that sample data is persisted or cached.
+
+PACKAGES ADDED:
+- None.
+
+COMMANDS RUN:
+- `dart format lib test` — exit code 0, final run `Formatted 33 files (0 changed)`.
+- `flutter analyze` — exit code 0, final output `No issues found! (ran in 4.7s)`.
+- `flutter test` — exit code 0, final output `All tests passed!` (17 tests).
+- `flutter test test/catalogue_widget_test.dart -r expanded` — exit code 0, `All tests passed!` (4 widget tests).
+- `flutter build appbundle --debug` — exit code 0, built `build/app/outputs/bundle/debug/app-debug.aab`.
+- `git diff --check` — exit code 0, no whitespace errors.
