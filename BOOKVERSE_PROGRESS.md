@@ -96,3 +96,79 @@ COMMANDS RUN:
 - Final `flutter build apk --debug` — exit code 0, debug APK built.
 - `aapt dump badging build/app/outputs/flutter-apk/app-debug.apk` — verified app id, SDK levels, permissions, and placeholder icon.
 - Merged-manifest XML inspection — `usesCleartextTraffic=false`; source manifest XML inspection — only INTERNET permission.
+
+## Phase 2: UI system + navigation + drawer — 2026-11-26
+
+STATUS: IN PROGRESS
+
+DONE:
+- Re-read `./AGENTS.md`, this progress file, and `./HUMAN_TODO.md`; confirmed Phase 1 is recorded as PASSED.
+- Regression `flutter analyze` output: `No issues found! (ran in 7.0s)`.
+- Regression `flutter test` output: `All tests passed!`.
+
+NOT DONE:
+- Phase 2 implementation and acceptance checks are in progress.
+
+BROKEN / KNOWN ISSUES:
+- None identified at phase start.
+
+NOT VERIFIED:
+- Phase 2 UI behavior, contrast, and visual appearance.
+
+DECISIONS AND DEVIATIONS:
+- No APK will be built in Phase 2, per the user's explicit instruction; APK build is not part of the Phase 2 prompt's acceptance checks.
+- Phase 1 is accepted based on its final persisted evidence and the fresh analyzer/test regression checks; no APK rebuild is needed.
+- The branded logo remains absent; use the existing marked placeholder and retain the already-recorded human follow-up.
+
+PACKAGES ADDED:
+- None planned; Phase 1 already includes `shared_preferences` and all requested runtime packages.
+
+COMMANDS RUN:
+- `flutter analyze` — exit code 0, `No issues found! (ran in 7.0s)`.
+- `flutter test` — exit code 0, `All tests passed!`.
+- `git status --short --branch`, `git remote -v`, `git log -1 --oneline` — confirmed clean tracked tree at `67ed4fb` with no remote configured; pre-existing untracked files were left untouched.
+
+## Phase 2 final verification — 2026-11-26
+
+STATUS: PASSED
+
+DONE:
+- Added Mint + Glass tokens and the light ThemeData in `./lib/core/theme/app_theme.dart`; `./lib/app/app.dart` now supplies the theme.
+- Added `GlassContainer`, `PillButton`, `AppCard`, `SectionHeader`, `EmptyState`, `ErrorState`, `LoadingSkeleton`, and reusable feature placeholders under `./lib/shared/widgets/`.
+- Added a SharedPreferences-backed Reduce effects provider in `./lib/features/settings/application/reduce_effects_provider.dart`; enabling it renders solid surfaces without `BackdropFilter`. `MediaQuery.disableAnimations` also disables blur.
+- Added four-tab stateful GoRouter navigation, the glass bottom bar, local profile drawer, placeholder routes, all required drawer destinations, and explicit STUB markers for Share and Rate Us in `./lib/app/` and feature presentation folders.
+- Added Home, Discover, Library (Downloaded, Bookmarks, History, Lists), and Settings placeholder views in `./lib/features/`.
+- Final `flutter analyze` output: `No issues found! (ran in 5.1s)`.
+- Final `flutter test` output: all 7 widget tests passed, including drawer routing/closing, tab selection/back behavior, persisted Reduce effects, system reduced-motion behavior, and responsive layout state.
+- WCAG contrast command output: textPrimary `#0F2A22` on background `#F6FDFA` = `14.80:1`; the `#DFFFFFFF` glass fill composited over that background is `#FEFFFE`, giving `15.24:1`.
+- No package was added; `shared_preferences` was already present from Phase 1.
+
+NOT DONE:
+- Dark theme was not added; only the required light theme is implemented.
+- Real book data and functional settings beyond Reduce effects remain out of scope.
+- APK build intentionally not run per the user's instruction.
+
+BROKEN / KNOWN ISSUES:
+- No unresolved analyzer or test failures. Earlier test runs exposed drawer ink/overflow and off-screen test interaction issues; these were corrected, and the final full suite passed.
+
+NOT VERIFIED:
+- Visual screenshot/device review was not performed; no screenshot was captured. Screen descriptions: Home is a mint welcome view with glass reading cards; Discover is an empty exploration state; Library has four empty tabs; Settings lists future preferences and the working Reduce effects switch; drawer-only destinations show Coming soon, while Share and Rate Us show STUB.
+- APK generation and on-device runtime behavior were not verified in Phase 2 because APK building was explicitly prohibited.
+- The supplied GitHub URL returned no refs from `git ls-remote`; push status remains to be checked after the required local commit.
+
+DECISIONS AND DEVIATIONS:
+- Did not run `flutter build apk --debug` because the user explicitly prohibited building any APK in this phase; Phase 2's stated acceptance checks do not require an APK.
+- Omitted dark theme because the phase allows it to be skipped when it is not trivial.
+- Reused Phase 1 dependencies and added no packages.
+- Used the marked logo placeholder; the human logo follow-up remains in `./HUMAN_TODO.md`.
+
+PACKAGES ADDED:
+- None.
+
+COMMANDS RUN:
+- Final `dart format lib test` — exit code 0, `Formatted 22 files (0 changed)`.
+- Final `flutter analyze` — exit code 0, `No issues found! (ran in 5.1s)`.
+- Final `flutter test` — exit code 0, 7 tests completed, `All tests passed!`.
+- Python WCAG contrast calculation — printed `14.80:1` on background and `15.24:1` on the composed glass surface.
+- `git diff --check` — exit code 0.
+- `git ls-remote https://github.com/ahmed-arif-cs/BookVerse.git HEAD refs/heads/main refs/heads/master` — exit code 0, no refs returned.
