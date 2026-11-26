@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../features/catalogue/domain/book.dart';
+import '../../reader/domain/reader_document.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_state.dart';
 import '../../../shared/widgets/loading_skeleton.dart';
@@ -54,6 +55,62 @@ class LibraryScreen extends StatelessWidget {
 
 enum _BookCollectionType { downloads, bookmarks, history }
 
+class _BookmarkCollection extends ConsumerWidget {
+  const _BookmarkCollection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<List<ReaderBookmark>> state = ref.watch(
+      readerBookmarksProvider,
+    );
+    return state.when(
+      loading: () => const LoadingSkeleton(lines: 5),
+      error: (Object error, StackTrace stackTrace) => ErrorState(
+        title: 'Bookmarks could not be loaded',
+        description: 'Check local storage and try again. $error',
+      ),
+      data: (List<ReaderBookmark> bookmarks) => bookmarks.isEmpty
+          ? const EmptyState(
+              icon: Icons.bookmark_border,
+              title: 'No bookmarks yet',
+              description: 'Save a position while reading to find it here.',
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(AppSpacing.pageHorizontal),
+              itemCount: bookmarks.length,
+              itemBuilder: (BuildContext context, int index) {
+                final ReaderBookmark bookmark = bookmarks[index];
+                return Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.bookmark_outline),
+                    title: Text(
+                      bookmark.bookTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(_bookmarkLabel(bookmark.location)),
+                    onTap: () => context.push(
+                      '/reader/${bookmark.bookId}',
+                      extra: bookmark.location,
+                    ),
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
+
+String _bookmarkLabel(String location) {
+  if (location.startsWith('pdf:')) return 'Page ${location.substring(4)}';
+  if (location.startsWith('epub:')) {
+    final List<String> parts = location.split(':');
+    final int chapter = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    return 'Chapter ${chapter + 1}';
+  }
+  return 'Saved position';
+}
+
 class _BookCollection extends ConsumerWidget {
   const _BookCollection({required this.type});
 
@@ -61,6 +118,9 @@ class _BookCollection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (type == _BookCollectionType.bookmarks) {
+      return const _BookmarkCollection();
+    }
     final AsyncValue<List<Book>> state = switch (type) {
       _BookCollectionType.downloads => ref.watch(downloadedBooksProvider),
       _BookCollectionType.bookmarks => ref.watch(bookmarkedBooksProvider),

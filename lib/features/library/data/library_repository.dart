@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../catalogue/domain/book.dart';
+import '../../reader/domain/reader_document.dart';
 import 'app_database.dart';
 
 class LibraryRepository {
@@ -99,10 +100,59 @@ class LibraryRepository {
     }
   }
 
+  Future<void> toggleBookmarkAt(String bookId, String location) async {
+    final List<QueryRow> rows = await database
+        .customSelect(
+          'SELECT id FROM bookmarks WHERE book_id = ? AND location = ? LIMIT 1',
+          variables: <Variable<Object>>[
+            Variable<String>(bookId),
+            Variable<String>(location),
+          ],
+        )
+        .get();
+    if (rows.isNotEmpty) {
+      await database.customStatement(
+        'DELETE FROM bookmarks WHERE book_id = ? AND location = ?',
+        <Object?>[bookId, location],
+      );
+      return;
+    }
+    await database
+        .into(database.bookmarks)
+        .insert(
+          BookmarksCompanion.insert(
+            bookId: bookId,
+            location: Value<String>(location),
+            createdAt: DateTime.now(),
+          ),
+        );
+  }
+
+  Future<List<ReaderBookmark>> getReaderBookmarks() async {
+    final List<QueryRow> rows = await database
+        .customSelect(
+          'SELECT books.id AS book_id, books.title AS book_title, '
+          'bookmarks.location AS location, bookmarks.created_at AS created_at '
+          'FROM bookmarks JOIN books ON books.id = bookmarks.book_id '
+          'ORDER BY bookmarks.created_at DESC',
+        )
+        .get();
+    return rows
+        .map(
+          (QueryRow row) => ReaderBookmark(
+            bookId: row.read<String>('book_id'),
+            bookTitle: row.read<String>('book_title'),
+            location: row.read<String>('location'),
+            createdAt: row.read<DateTime>('created_at'),
+          ),
+        )
+        .toList(growable: false);
+  }
+
   Future<List<Book>> getBookmarkedBooks() => _booksFromQuery(
-    'SELECT books.metadata FROM books '
+    'SELECT DISTINCT books.metadata FROM books '
     'JOIN bookmarks ON bookmarks.book_id = books.id '
-    'ORDER BY bookmarks.created_at DESC',
+    'ORDER BY books.title COLLATE NOCASE',
   );
 
   Future<void> recordHistory(String bookId) async {
@@ -138,6 +188,23 @@ class LibraryRepository {
             updatedAt: DateTime.now(),
           ),
         );
+  }
+
+  Future<({String location, double percentage})?> getProgress(
+    String bookId,
+  ) async {
+    final QueryRow? row = await database
+        .customSelect(
+          'SELECT location, percentage FROM reading_progress '
+          'WHERE book_id = ? LIMIT 1',
+          variables: <Variable<Object>>[Variable<String>(bookId)],
+        )
+        .getSingleOrNull();
+    if (row == null) return null;
+    return (
+      location: row.read<String>('location'),
+      percentage: row.read<double>('percentage'),
+    );
   }
 
   Future<Book?> getContinueReading() async {

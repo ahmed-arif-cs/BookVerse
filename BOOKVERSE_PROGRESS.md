@@ -453,3 +453,107 @@ COMMANDS RUN:
 - `git push origin HEAD:main` — exit code 0; output `08c4e16..8917166 HEAD -> main`.
 - `git status --short --branch`, `git rev-parse HEAD`, `git ls-remote origin refs/heads/main`, `git log -1 --oneline` — confirmed local/remote hash match and only the three pre-existing untracked files remain.
 - `git show --stat --oneline --summary HEAD` and `git diff HEAD^ HEAD --check` — exit code 0; only the 19 intended Phase 4 files were committed, with no whitespace errors.
+
+## Phase 5 start — 2026-11-26
+
+STATUS: IN PROGRESS
+
+DONE:
+- Read `./AGENTS.md`, all of `./BOOKVERSE_PROGRESS.md`, and `./HUMAN_TODO.md`; Phase 4 is recorded as PASSED with remote verification at `5b608cc`.
+- Baseline `flutter analyze` exited 0: `No issues found! (ran in 5.3s)`.
+- Baseline `flutter test -r expanded` exited 0: `All tests passed!` (30 tests).
+- Confirmed the worktree has only the three pre-existing untracked owner files `./AGENTS.md`, `./BOOKVERSE_PLAN.md`, and `./BookVerse Mint Emblem(logo).png`; no tracked changes exist. `origin` is `https://github.com/ahmed-arif-cs/BookVerse.git`, local `master` tracks `origin/main`.
+- User explicitly prohibits building an APK in this phase and requests Phase 5 changes pushed to GitHub. Updated `./AGENTS.md` with a scope-lock and safe per-phase push policy; existing unrelated untracked plan and logo files will not be staged.
+
+PLAN:
+1. Compare EPUB/PDF package options and verify the chosen parsing/rendering approach, licenses, Android support, and Urdu fixture behavior before adding dependencies.
+2. Implement offline EPUB/PDF reading, reader settings, position/bookmark persistence, and graceful failure paths with tests and a self-authored Urdu fixture.
+3. Run formatter, analyzer, tests, and a non-APK debug validation if feasible; record evidence in this file and `./REPORT.md`.
+4. Stage only in-scope Phase 5 files, inspect the staged diff, commit, push to `origin/main` without force, and verify the remote hash.
+
+NOT DONE:
+- Phase 5 reader implementation, final package selection/spike, tests, final report, and GitHub delivery are in progress.
+
+BROKEN / KNOWN ISSUES:
+- The current `/reader/:bookId` route renders an explicitly named reader stub. Bookmarks currently operate at book granularity despite the schema having a location field.
+
+NOT VERIFIED:
+- EPUB/PDF rendering, Urdu layout/font, persistence and corruption behavior, large-book performance, and physical-device/emulator behavior.
+- No APK build will be run in this phase per the user's explicit instruction.
+
+DECISIONS AND DEVIATIONS:
+- Phase 4 satisfies the supplied Phase 5 precondition based on the persisted PASSED entry and local/remote hash evidence; baseline analyzer and tests were rerun in this session.
+- Follow the user instruction not to build an APK. Keep pre-existing untracked owner plan/logo files out of staging.
+
+PACKAGES ADDED:
+- None at phase start. Candidate packages are being evaluated; no package will be added until the license, platform support, maintenance, and security tradeoffs are recorded.
+
+COMMANDS RUN:
+- `flutter analyze` — exit code 0, `No issues found! (ran in 5.3s)`.
+- `flutter test -r expanded` — exit code 0, 30 tests, `All tests passed!`.
+- `git status --short --branch`, `git remote -v`, `git log -5 --oneline --decorate` — confirmed `master...origin/main`, remote configured, HEAD `5b608cc`, and only the three pre-existing untracked owner files.
+- pub.dev API/package pages and upstream license metadata fetched for EPUB/PDF candidates; final comparison pending spike.
+
+## Phase 5 completion correction — 2026-11-26
+
+STATUS: PASSED
+
+DONE:
+- Implemented the offline reader route, flat themed EPUB/PDF reading surface, tap-to-toggle controls, chapter/page navigation, progress seek, reader preferences, brightness overlay, EPUB/PDF positions, and reader bookmarks. Evidence: `./lib/features/reader/`, `./lib/app/router.dart`, `./lib/features/library/data/library_repository.dart`, and `./lib/features/library/presentation/library_screen.dart`; final `flutter analyze` reported `No issues found!`, and final `flutter test -r expanded` ended with `All tests passed!` (37 tests).
+- Added offline English and Urdu self-authored EPUB fixtures and a self-authored PDF fixture; parser tests confirm extracted English/Urdu text and exclude tested script/remote markers, and corrupt EPUB/PDF inputs are rejected. Evidence: `./test/fixtures/`, `./test/reader_test.dart`; final test command passed all 37 tests.
+- Added reader preference persistence for font size, font family, line height, theme, and brightness, and position/bookmark persistence tests. Evidence: `./lib/features/reader/application/`, `./test/reader_test.dart`, and `./test/library_test.dart`; final test command passed all 37 tests.
+- Bundled Noto Nastaliq Urdu under its SIL Open Font License. Evidence: `./assets/fonts/NotoNastaliqUrdu.ttf`, `./assets/fonts/OFL.txt`, and `./pubspec.yaml`; the Urdu EPUB parser fixture test passed.
+- Evaluated package candidates using pub.dev metadata and upstream license information. Selected `epubx 4.0.0` (MIT; last published 2023-06-30; Dart EPUB parsing, no native Android renderer required), `pdfx 2.11.0` (MIT; last published 2026-08-20; Android support declared), and `html 0.15.7` (MIT; last published 2026-08-28; Dart HTML-to-text parsing). EPUB alternatives reviewed: `epub_view 3.3.0` (MIT; last published 2026-08-20; Android/Flutter support; depends on `flutter_html` and `http`, so safe blocking of remote resources is less straightforward). PDF alternative reviewed: `flutter_pdfview 1.4.5` (MIT; last published 2026-08-03; Android support). The selected EPUB approach extracts plain text in an isolate and renders Flutter text, so EPUB HTML does not run in a WebView; fixture checks passed. Detailed tradeoffs and remaining limitations are in `./REPORT.md`.
+- Final `flutter analyze` exited 0 with `No issues found! (ran in 9.5s)`; final `flutter test -r expanded` exited 0 with `All tests passed!` (37 tests); `git diff --check` exited 0.
+- `flutter build appbundle --debug` exited 0 and produced `./build/app/outputs/bundle/debug/app-debug.aab`. No APK build command was run in Phase 5. Existing ignored APK output files have earlier 2026-11-26 20:29 timestamps, before the 23:05 debug App Bundle output; they were not created by the Phase 5 build command.
+- `flutter devices` listed Linux desktop and Chrome only; no Android emulator or physical Android device was available.
+- The requested phase scope lock and report are now present in `./AGENTS.md` and `./REPORT.md`. The pre-existing owner files `./BOOKVERSE_PLAN.md` and `./BookVerse Mint Emblem(logo).png` remain out of scope and unstaged.
+
+PLAN:
+1. Compare EPUB/PDF package options and verify the chosen parsing/rendering approach, licenses, Android support, and Urdu fixture behavior before adding dependencies — complete; see package decision above and `./REPORT.md`.
+2. Implement offline EPUB/PDF reading, reader settings, position/bookmark persistence, and graceful failure paths with tests and a self-authored Urdu fixture — complete within documented rendering limitations.
+3. Run formatter, analyzer, tests, and a non-APK debug validation if feasible; record evidence — complete; formatter, analyzer, tests, and debug App Bundle command were run; no APK build command was run.
+4. Stage only in-scope Phase 5 files, inspect the staged diff, commit, push to `origin/main` without force, and verify the remote hash — pending delivery; do not infer push completion from this entry.
+
+NOT DONE:
+- Full EPUB styling, embedded image rendering, and native PDF visual rendering were not verified on a device. EPUB is intentionally extracted to text; book CSS and images are not rendered.
+- Git commit/push and remote hash verification are not yet complete at the time of this append.
+
+BROKEN / KNOWN ISSUES:
+- Gradle emitted a Kotlin Gradle Plugin migration warning associated with `pdfx` during the debug App Bundle build; the build still exited 0.
+- Reader display on a physical Android device/emulator, including actual PDF rendering and Urdu visual shaping, remains untested.
+
+NOT VERIFIED:
+- No Android emulator/device was available, so device reader behavior, PDF rendering, font appearance/RTL page-turn behavior, and performance on a several-megabyte book are unverified. The required Flutter tests exercise parser output, persisted state, and validation but do not replace device rendering tests.
+- Dependency security advisories were not independently audited beyond the package metadata/license/platform review; Syncfusion viewer license terms were not verified and it was not selected.
+
+DECISIONS AND DEVIATIONS:
+- EPUB comparison: `epubx 4.0.0` selected over `epub_view 3.3.0`; pure Dart parsing and Flutter text rendering avoid WebView execution and remote-resource loading, at the cost of EPUB CSS/image rendering. The self-authored English and Urdu fixture spike passed in `flutter test -r expanded`.
+- PDF comparison: `pdfx 2.11.0` selected over `flutter_pdfview 1.4.5`; its pub.dev metadata declares Android support and its API is integrated with Flutter. Native PDF rendering itself was not exercised because no Android device/emulator was available.
+- The user explicitly prohibited an APK build. A debug Android App Bundle was used as the non-APK build validation; no APK build command was run.
+- User explicitly requested Phase 5 code to be pushed to GitHub, so only intended Phase 5 implementation/configuration/tests, `./AGENTS.md`, `./BOOKVERSE_PROGRESS.md`, and `./REPORT.md` are candidates for staging. Never stage the unrelated plan/logo files. Commit and push remain pending until safely verified.
+
+PACKAGES ADDED:
+- `epubx` 4.0.0 — MIT; pub.dev last published 2023-06-30; pure Dart EPUB parsing, no native Android support needed for parser; selected.
+- `pdfx` 2.11.0 — MIT; pub.dev last published 2026-08-20; Android support declared; selected.
+- `html` 0.15.7 — MIT; pub.dev last published 2026-08-28; Dart HTML parsing, no native Android support needed; selected as an EPUB text extraction helper.
+
+COMMANDS RUN:
+- `flutter analyze` — final exit code 0; `No issues found! (ran in 9.5s)`.
+- `flutter test -r expanded` — final exit code 0; 37 tests; `All tests passed!`.
+- `flutter build appbundle --debug` — exit code 0; created `build/app/outputs/bundle/debug/app-debug.aab`; not an APK build.
+- `flutter devices` — only Linux desktop and Chrome were available; no Android device/emulator.
+- `git diff --check` — exit code 0.
+- `find build/app/outputs -maxdepth 4 -type f -printf '%p %TY-%Tm-%Td %TH:%TM\\n'` — showed APK outputs timestamped 20:29 and App Bundle timestamped 23:05 on 2026-11-26; the APK outputs predate this phase's App Bundle build.
+- `git status --short --branch`, `git diff --stat`, `git diff --name-only`, `git remote -v`, `git branch -vv` — Phase 5 implementation changes present; local `master` was at `5b608cc` tracking `origin/main`; unrelated plan/logo files remained unstaged.
+- `git add`, staged-diff review, commit, push, and remote hash verification — not yet run.
+
+## Phase 5 staging validation correction — 2026-11-26
+
+- Initial `git diff --cached --check` flagged trailing whitespace in the copied OFL text and the PDF fixture's fixed-width cross-reference lines. Removed the incidental trailing space from `./assets/fonts/OFL.txt` and added `./.gitattributes` to treat `test/fixtures/*.pdf` as binary for Git whitespace checks; the PDF fixture bytes remain unchanged. Re-stage these changes and rerun the cached diff check before commit.
+- `./REPORT.md` now lists the required Git attribute configuration. Final cached whitespace-check result is pending.
+
+## Phase 5 staged-scope verification — 2026-11-26
+
+- `git diff --cached --check` exited 0 after the whitespace corrections. Staged paths comprise only Phase 5 app/config/test/font/fixture files plus the explicitly requested `./AGENTS.md`, `./BOOKVERSE_PROGRESS.md`, and `./REPORT.md`; the unrelated `./BOOKVERSE_PLAN.md` and `./BookVerse Mint Emblem(logo).png` remain untracked and unstaged.
+- A fresh `git fetch origin main` and ancestry check are required immediately before commit/push; commit and delivery verification are still pending.

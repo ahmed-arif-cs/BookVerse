@@ -61,9 +61,16 @@ void main() {
         await repository.cacheBook(book);
 
         expect((await repository.searchBooks('River')).single.id, book.id);
-        await repository.toggleBookmark(book.id);
+        await repository.toggleBookmarkAt(book.id, 'epub:2:54.00');
         expect(await repository.isBookmarked(book.id), isTrue);
         expect((await repository.getBookmarkedBooks()).single.id, book.id);
+        expect(
+          (await repository.getReaderBookmarks()).single.location,
+          'epub:2:54.00',
+        );
+        await repository.toggleBookmarkAt(book.id, 'epub:2:54.00');
+        expect(await repository.getReaderBookmarks(), isEmpty);
+        await repository.toggleBookmarkAt(book.id, 'epub:2:54.00');
         await repository.recordHistory(book.id);
         expect((await repository.getHistoryBooks()).single.id, book.id);
         await repository.saveProgress(
@@ -72,6 +79,10 @@ void main() {
           percentage: 0.25,
         );
         expect((await repository.getContinueReading())?.id, book.id);
+        final ({String location, double percentage})? restoredProgress =
+            await repository.getProgress(book.id);
+        expect(restoredProgress?.location, 'chapter-1');
+        expect(restoredProgress?.percentage, 0.25);
 
         final int listId = await repository.createReadingList('Favorites');
         await repository.addBookToList(listId, book.id);

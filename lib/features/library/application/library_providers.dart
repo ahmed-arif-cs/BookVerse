@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../catalogue/domain/book.dart';
+import '../../reader/domain/reader_document.dart';
 import '../data/app_database.dart';
 import '../data/download_manager.dart';
 import '../data/library_repository.dart';
@@ -50,6 +51,12 @@ final FutureProvider<List<Book>> bookmarkedBooksProvider =
     FutureProvider<List<Book>>((Ref ref) async {
       return (await ref.watch(libraryRepositoryProvider.future))
           .getBookmarkedBooks();
+    });
+
+final FutureProvider<List<ReaderBookmark>> readerBookmarksProvider =
+    FutureProvider<List<ReaderBookmark>>((Ref ref) async {
+      return (await ref.watch(libraryRepositoryProvider.future))
+          .getReaderBookmarks();
     });
 
 final FutureProvider<List<Book>> readingHistoryProvider =

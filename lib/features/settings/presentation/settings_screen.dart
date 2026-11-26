@@ -8,6 +8,7 @@ import '../../../shared/widgets/error_state.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../library/application/library_providers.dart';
 import '../../library/data/download_manager.dart';
+import '../../reader/presentation/reader_settings_panel.dart';
 import '../application/reduce_effects_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -33,10 +34,11 @@ class SettingsScreen extends ConsumerWidget {
           title: 'Theme',
           subtitle: 'Mint light appearance',
         ),
-        const _PlaceholderSetting(
+        _PlaceholderSetting(
           icon: Icons.menu_book_outlined,
           title: 'Reader defaults',
-          subtitle: 'Reading preferences will be available later',
+          subtitle: 'Font, spacing, theme, and brightness',
+          onTap: () => showReaderSettings(context),
         ),
         const _StorageSettingsTile(),
         SwitchListTile.adaptive(
@@ -171,11 +173,13 @@ class _PlaceholderSetting extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +189,7 @@ class _PlaceholderSetting extends StatelessWidget {
       title: Text(title),
       subtitle: Text(subtitle),
       trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
     );
   }
 }

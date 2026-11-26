@@ -17,6 +17,10 @@ abstract final class AppColors {
   static const Color glassSurface = Color(0xDFFFFFFF);
   static const Color glassBorder = Color(0xA6FFFFFF);
   static const Color skeleton = Color(0xFFE5F2EC);
+  static const Color readerSepiaBackground = Color(0xFFF4ECD8);
+  static const Color readerSepiaText = Color(0xFF3D3428);
+  static const Color readerDarkBackground = Color(0xFF171A19);
+  static const Color readerDarkText = Color(0xFFE8EEE9);
 }
 
 abstract final class AppRadii {
