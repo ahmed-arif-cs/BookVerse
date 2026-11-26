@@ -306,3 +306,33 @@ COMMANDS RUN:
 - `flutter test test/catalogue_widget_test.dart -r expanded` — exit code 0, `All tests passed!` (4 widget tests).
 - `flutter build appbundle --debug` — exit code 0, built `build/app/outputs/bundle/debug/app-debug.aab`.
 - `git diff --check` — exit code 0, no whitespace errors.
+
+## Phase 3 commit and remote verification — 2026-11-26
+
+STATUS: PASSED
+
+DONE:
+- Commit `5f5c336` (`Phase 3: Home, Discover, Book Details`) was created and pushed to `origin/main`.
+- `git rev-parse HEAD` and `git ls-remote origin refs/heads/main` both returned `5f5c336cbda050d00bc2f546ec7aeb67ccb9d7f3`; `git status --short --branch` showed `## master...origin/main`.
+- Existing untracked `AGENTS.md`, `BOOKVERSE_PLAN.md`, and `BookVerse Mint Emblem(logo).png` remain untouched and uncommitted.
+
+NOT DONE:
+- No additional Phase 3 work remains beyond the Phase 8 MOCK-to-catalogue replacement and later download/reader features already listed above.
+
+BROKEN / KNOWN ISSUES:
+- None known.
+
+NOT VERIFIED:
+- Visual device review and APK build remain not performed as recorded above.
+
+DECISIONS AND DEVIATIONS:
+- No existing untracked owner files were included in the commit.
+- The full `dart format lib test` run reported 33 files unchanged; a later targeted `dart format test/catalogue_widget_test.dart` formatted the final assertion update before the last analyzer/test run.
+
+PACKAGES ADDED:
+- None.
+
+COMMANDS RUN:
+- `git commit -m "Phase 3: Home, Discover, Book Details"` — exit code 0, commit `5f5c336`.
+- `git push origin HEAD:main` — exit code 0, pushed `b5e144d..5f5c336` to `main`.
+- `git status --short --branch`, `git log -1 --oneline`, `git rev-parse HEAD`, and `git ls-remote origin refs/heads/main` — confirmed clean tracked worktree, correct remote tracking, and matching local/remote commit hash.
