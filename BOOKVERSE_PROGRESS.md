@@ -423,3 +423,33 @@ COMMANDS RUN:
 - `flutter test -r expanded` — exit code 0, final output `All tests passed!` (30 tests).
 - `flutter build appbundle --debug` — exit code 0, `Built build/app/outputs/bundle/debug/app-debug.aab`; no APK was built.
 - `git diff --check` — exit code 0, no whitespace errors.
+
+## Phase 4 commit and GitHub push verification — 2026-11-26
+
+STATUS: PASSED
+
+DONE:
+- Commit `8917166` (`Phase 4: Local Library + Database + Safe Downloads`) was created and pushed to `origin/main`; Git output: `08c4e16..8917166 HEAD -> main`.
+- `git rev-parse HEAD` and `git ls-remote origin refs/heads/main` both returned `891716684f82eea8bfd7a312ce495870d7719ea7`.
+- `git status --short --branch` showed `## master...origin/main`; pre-existing untracked `./AGENTS.md`, `./BOOKVERSE_PLAN.md`, and `./BookVerse Mint Emblem(logo).png` remain untouched and uncommitted.
+
+NOT DONE:
+- No remaining Phase 4 implementation work.
+
+BROKEN / KNOWN ISSUES:
+- None known beyond the explicitly unverified physical-device download noted above.
+
+NOT VERIFIED:
+- Real-device/emulator download and APK build remain unverified; no APK was built.
+
+DECISIONS AND DEVIATIONS:
+- Only Phase 4 source, tests, generated database code, dependency metadata, and progress evidence were committed; the pre-existing untracked project files were not staged.
+
+PACKAGES ADDED:
+- None beyond the `crypto` 3.0.8 entry already recorded for Phase 4.
+
+COMMANDS RUN:
+- `git add` with explicit Phase 4 paths, `git diff --cached --check`, `git commit -m "Phase 4: Local Library + Database + Safe Downloads"` — exit code 0, commit `8917166`.
+- `git push origin HEAD:main` — exit code 0; output `08c4e16..8917166 HEAD -> main`.
+- `git status --short --branch`, `git rev-parse HEAD`, `git ls-remote origin refs/heads/main`, `git log -1 --oneline` — confirmed local/remote hash match and only the three pre-existing untracked files remain.
+- `git show --stat --oneline --summary HEAD` and `git diff HEAD^ HEAD --check` — exit code 0; only the 19 intended Phase 4 files were committed, with no whitespace errors.
