@@ -557,3 +557,12 @@ COMMANDS RUN:
 
 - `git diff --cached --check` exited 0 after the whitespace corrections. Staged paths comprise only Phase 5 app/config/test/font/fixture files plus the explicitly requested `./AGENTS.md`, `./BOOKVERSE_PROGRESS.md`, and `./REPORT.md`; the unrelated `./BOOKVERSE_PLAN.md` and `./BookVerse Mint Emblem(logo).png` remain untracked and unstaged.
 - A fresh `git fetch origin main` and ancestry check are required immediately before commit/push; commit and delivery verification are still pending.
+
+## Phase 5 GitHub delivery correction — 2026-11-26
+
+STATUS: PASSED — delivery verified
+
+- Supersedes the prior pending-delivery notes: implementation was committed as `783bbfe6e3e28097b98cac3e86cb48482b5d8bb6` with message `Phase 5: EPUB + PDF Reader`; `git push origin HEAD:main` exited 0 and reported `5b608cc..783bbfe HEAD -> main`.
+- Post-push `git fetch origin main` and `git ls-remote origin refs/heads/main` both matched local HEAD at `783bbfe6e3e28097b98cac3e86cb48482b5d8bb6`; output included `PUSHED_HASH_VERIFIED=yes` and `TRACKED_WORKTREE_CLEAN=yes`.
+- The only remaining untracked files after delivery were the pre-existing `./BOOKVERSE_PLAN.md` and `./BookVerse Mint Emblem(logo).png`; neither was staged or pushed.
+- This delivery note and the matching final GitHub evidence in `./REPORT.md` are a follow-up documentation-only change and will be pushed with a normal fast-forward update; the implementation commit is already verified on `origin/main`.

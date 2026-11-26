@@ -7,13 +7,12 @@
 - Package comparison ke baad `epubx 4.0.0` (MIT; pub.dev last published 2023-06-30), `pdfx 2.11.0` (MIT; 2026-08-20; Android support declared), aur `html 0.15.7` (MIT; 2026-08-28) select huay. `epub_view 3.3.0` (MIT; 2026-08-20) aur `flutter_pdfview 1.4.5` (MIT; 2026-08-03) alternatives review kiye.
 - Final `flutter analyze` clean tha aur `flutter test -r expanded` ke 37 tests pass huay. `flutter build appbundle --debug` exit code 0 ke sath `./build/app/outputs/bundle/debug/app-debug.aab` bana.
 - User ki hidayat ke mutabiq Phase 5 mein APK build command nahi chalaya. Build output mein jo APK files nazar aaye unke timestamps 2026-11-26 20:29 thay, jab ke debug App Bundle timestamp 23:05 tha; APKs is phase ke App Bundle command se pehle maujood thay.
-- Scope lock `./AGENTS.md` aur yeh report add ki gayi. GitHub push final safe staging aur remote verification ke baad record hoga.
+- Scope lock `./AGENTS.md` aur yeh report add ki gayi. Phase 5 implementation `783bbfe6e3e28097b98cac3e86cb48482b5d8bb6` par commit hui aur `git push origin HEAD:main` se push hui; baad ke `git fetch origin main` aur `git ls-remote origin refs/heads/main` dono ne isi hash ko verify kiya.
 
 # 2. NOT DONE
 
 - EPUB CSS aur embedded images render nahi hote; EPUB chapter content plain text ki surat mein display hota hai.
 - Android device/emulator par PDF rendering aur reader visual behavior test nahi huay.
-- Is report ke is draft ke waqt commit/push aur remote hash verification baqi hain.
 
 # 3. NOT VERIFIED
 
@@ -60,7 +59,9 @@
 - `flutter test -r expanded` — exit 0; 37 tests; `All tests passed!`.
 - `flutter build appbundle --debug` — exit 0; `./build/app/outputs/bundle/debug/app-debug.aab` create hua. Yeh APK build nahi tha.
 - `flutter devices` — Linux desktop aur Chrome listed; koi Android emulator/device nahi.
-- `git diff --check` — exit 0.
+- `git diff --check` — exit 0; `git diff --cached --check` — exit 0.
+- `git push origin HEAD:main` — exit 0; output `5b608cc..783bbfe HEAD -> main`.
+- Post-push `git fetch origin main` + `git ls-remote origin refs/heads/main` — local HEAD, tracking `origin/main`, aur advertised remote main sab `783bbfe6e3e28097b98cac3e86cb48482b5d8bb6` thay; `PUSHED_HASH_VERIFIED=yes`, `TRACKED_WORKTREE_CLEAN=yes`.
 - Real Android device/emulator testing: koi nahi ki gayi.
 
 # 7. GATE RESULT: PASSED
