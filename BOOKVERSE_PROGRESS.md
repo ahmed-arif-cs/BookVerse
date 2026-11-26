@@ -198,3 +198,31 @@ PACKAGES ADDED:
 COMMANDS RUN:
 - `git remote add origin https://github.com/ahmed-arif-cs/BookVerse.git` — exit code 0.
 - `git push --set-upstream origin HEAD:main` — exit code 0; Git output: `* [new branch] HEAD -> main` and `branch 'master' set up to track 'origin/main'`.
+
+## Phase 2 remote tracking correction — 2026-11-26
+
+STATUS: PASSED
+
+DONE:
+- The progress-verification commit `1340776` was pushed to `origin/main` with the explicit refspec `HEAD:main`; Git output: `c1c2b9c..1340776 HEAD -> main`.
+- `git status --short --branch` showed `## master...origin/main`; the only untracked files are the pre-existing `AGENTS.md`, `BOOKVERSE_PLAN.md`, and logo image, left untouched.
+
+NOT DONE:
+- No remaining Phase 2 implementation work.
+
+BROKEN / KNOWN ISSUES:
+- A plain `git push` returned exit code 128 because local branch `master` tracks remote `main` and Git's default `simple` mode rejects the name mismatch. Retrying with the explicit refspec succeeded; no push is pending.
+
+NOT VERIFIED:
+- Visual screenshot/device review and APK build remain intentionally unverified as recorded above.
+
+DECISIONS AND DEVIATIONS:
+- Retained the local `master` branch and pushed to the requested remote `main` using `HEAD:main`; no branch rename was needed.
+
+PACKAGES ADDED:
+- None.
+
+COMMANDS RUN:
+- `git push` — exit code 128; error stated that the upstream branch name did not match local `master` and recommended `git push origin HEAD:main`.
+- `git push origin HEAD:main` — exit code 0; pushed `1340776` to `origin/main`.
+- `git status --short --branch` and `git log -3 --oneline` — confirmed tracking and the Phase 1 and Phase 2 commits.
