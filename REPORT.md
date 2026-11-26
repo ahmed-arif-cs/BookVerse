@@ -73,3 +73,69 @@ Analyzer, 37 tests, aur non-APK debug Android App Bundle build pass huay. Device
 - Is phase mein naya human TODO add nahi hua. Pehle se maujood logo checklist `./HUMAN_TODO.md` mein hi hai.
 
 # 9. NEXT PROMPT TO PASTE: Phase 6: Comic/Manga Reader
+
+# Phase 6: Comic / Manga Reader
+
+# 1. DONE (with evidence)
+
+- CBZ reader data path implement hua: existing ZIP checks ke saath path traversal, archive size/expansion/compression ratio, allowed image type, image signature, page-size, aur deflate output limits enforce hote hain. Pages random-access se load hotay hain; complete archive extract nahi hota. `./lib/features/library/data/book_file_validator.dart` aur `./lib/features/reader/data/comic_document_loader.dart` mein implementation hai. `flutter test test/comic_reader_test.dart -r expanded` ne 11 comic tests pass kiye.
+- Image-folder loader natural sort karta hai, symlinks follow nahi karta, aur folder/page limits enforce karta hai. Generated local folder test bhi pass hua. `./lib/features/reader/data/comic_document_loader.dart` aur `./test/comic_reader_test.dart`.
+- Reader mein paged swipe aur lazy continuous vertical list mode, LTR/RTL page direction, pinch/double-tap zoom, fit controls, progress slider, debounced position persistence, bookmark toggle, aur history/Continue Reading integration shamil hain. `./lib/features/reader/presentation/comic_reader_screen.dart`, `./lib/features/reader/application/reader_document_provider.dart`, `./lib/features/reader/domain/reader_document.dart`, `./lib/features/reader/presentation/reader_screen.dart`.
+- Generated synthetic tests ne >4 MiB CBZ, stored/deflated page reads, natural sorting, malformed/traversal archives, invalid image signature, lying ZIP decompressed-size limit, image folder, 3-page cache, direction, position restore, bookmark aur local persistence cover kiye. `./test/comic_reader_test.dart`; full `flutter test -r expanded` mein 49 tests pass huay.
+- Koi naya package add nahi hua. Custom Dart/Flutter approach existing archive validation ko reuse karta hai.
+- `flutter build appbundle --debug` exit 0 hua aur `./build/app/outputs/bundle/debug/app-debug.aab` bana. APK build command nahi chalaya.
+
+# 2. NOT DONE
+
+- Image-folder loader maujood hai, lekin Android storage se image-folder choose/import karne ka UI is phase mein add nahi hua; app mein folder ko download record se register karne ka user-facing flow bhi nahi hai.
+- Vertical reader interaction ke liye dedicated widget/device test nahi likha gaya.
+
+# 3. NOT VERIFIED
+
+- `flutter devices` par Linux desktop aur Chrome thay; Android emulator ya physical device available nahi tha. Is liye Android par CBZ rendering, swipe/scroll, zoom, touch controls, aur RTL visual behavior test nahi huay.
+- Low-end device par memory peak, large real comic open/decode duration, aur smoothness measure nahi ki. Generated >4 MiB test lazy page loading aur cache logic exercise karta hai, device profiling ka badal nahi.
+- ZIP indexing existing whole-file checksum validation ke liye 100 MiB tak compressed file memory mein read karti hai. Is ka low-memory Android impact measure nahi hua.
+- No independent security advisory audit ki gayi; no dependencies were added.
+
+# 4. PROBLEMS / RISKS
+
+- Directory loader abhi internal data path hai; user-facing folder picker/import workflow missing hai.
+- Archive indexing mein compressed CBZ bytes memory mein rehte hain, phir lazily pages random-access se load hotay hain. Is liye page extraction bounded hai, magar archive indexing ki peak memory bounded device par profile nahi hui.
+- Android/real-device visual verification nahi hui.
+- Gradle ne `pdfx` ke Kotlin Gradle Plugin migration warning di; debug App Bundle phir bhi successfully bana.
+
+# 5. FILES CHANGED
+
+- `./BOOKVERSE_PROGRESS.md`
+- `./REPORT.md`
+- `./lib/features/library/data/book_file_validator.dart`
+- `./lib/features/reader/application/reader_document_provider.dart`
+- `./lib/features/reader/data/comic_document_loader.dart`
+- `./lib/features/reader/domain/comic_document.dart`
+- `./lib/features/reader/domain/reader_document.dart`
+- `./lib/features/reader/presentation/comic_reader_screen.dart`
+- `./lib/features/reader/presentation/reader_screen.dart`
+- `./test/comic_reader_test.dart`
+
+`./BOOKVERSE_PLAN.md` aur `./BookVerse Mint Emblem(logo).png` pehle se untracked owner files hain; inhein stage/push nahi karna.
+
+# 6. REAL TEST AND ANALYZE OUTPUT
+
+- `dart format` — exit 0; final output `Formatted 8 files (0 changed) in 0.69 seconds.`
+- `flutter analyze` — exit 0; `No issues found! (ran in 17.0s)`.
+- `flutter test test/comic_reader_test.dart -r expanded` — exit 0; 11 comic tests passed; final output `All tests passed!`.
+- `flutter test -r expanded` — exit 0; 49 total tests; final output `All tests passed!`.
+- `flutter build appbundle --debug` — exit 0; `Built build/app/outputs/bundle/debug/app-debug.aab`.
+- `flutter devices` — Linux desktop and Chrome listed; no Android emulator/device.
+- Android real-device tests: none.
+- GitHub delivery/hash verification abhi pending hai; is ke baad verified result yahan append hoga.
+
+# 7. GATE RESULT: PASSED
+
+Analyzer, tamam 49 tests, aur debug Android App Bundle build pass huay. Device-only aur folder-import limitations alag se upar disclose ki hain. APK build nahi chalaya.
+
+# 8. HUMAN_TODO items added (if any)
+
+- Is phase mein koi naya `HUMAN_TODO` item add nahi hua. Pehle se maujood logo checklist `./HUMAN_TODO.md` mein hai.
+
+# 9. NEXT PROMPT TO PASTE: Phase 7: Urdu/English Polish

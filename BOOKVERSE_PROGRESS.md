@@ -571,3 +571,96 @@ STATUS: PASSED — delivery verified
 
 - The documentation follow-up commit `f99267b4d834416cad1669538ac1a78497fc6bb8` was pushed with `git push origin HEAD:main` (exit 0; `783bbfe..f99267b HEAD -> main`). Subsequent `git fetch origin main` and `git ls-remote origin refs/heads/main` both returned `f99267b4d834416cad1669538ac1a78497fc6bb8`; output included `FINAL_PUSHED_HASH_VERIFIED=yes` and `FINAL_TRACKED_WORKTREE_CLEAN=yes`.
 - This append records that verified state and is included in the succeeding delivery commit; source and report content are unchanged.
+
+## Phase 6 start — 2026-11-26
+
+STATUS: IN PROGRESS
+
+DONE:
+- Read `./AGENTS.md`, all of `./BOOKVERSE_PROGRESS.md`, `./HUMAN_TODO.md`, and `./REPORT.md`. Phase 5 is recorded as PASSED; current local HEAD and `origin/main` both equal `ceb43ecca01b9b9e9281b77ac3b4050376588f0b`.
+- Re-ran baseline checks in this Phase 6 session: `flutter analyze` exited 0 with `No issues found! (ran in 9.0s)`; `flutter test -r expanded` exited 0 with `All tests passed!` (37 tests).
+- Confirmed the worktree contains only pre-existing untracked owner files `./BOOKVERSE_PLAN.md` and `./BookVerse Mint Emblem(logo).png`; no pre-existing tracked modifications.
+- Chosen implementation approach: extend the existing ZIP validator/indexer, use Dart `RandomAccessFile` and raw zlib to load one CBZ image entry on demand, use Flutter image decoding with target cache width, and avoid adding dependencies. The existing archive parser's safe path, entry-count, expansion, compression-ratio, and checksum checks will be reused; folder images will be listed without following symlinks.
+- Reviewed the official pub.dev archive metadata and package documentation as a candidate: `archive 4.7.1` is MIT, published 2026-11-13, and lists Android among platforms, but its archive abstraction is unnecessary for the existing validated random-access ZIP path. No new package is selected or added.
+
+PLAN:
+1. Implement strict CBZ page indexing, extension/magic/size validation, natural sorting, lazy page reads and a bounded page-byte cache; support private image-folder paths without following symlinks.
+2. Route comic books into a flat comic reader with paged/vertical modes, LTR/RTL direction, zoom and fit controls, debounced position persistence, bookmarks, and history integration.
+3. Add generated synthetic CBZ tests for sort order, corrupt inputs, lazy cache window, direction, and saved position; run formatter, analyzer, tests, and debug build verification.
+4. Append real evidence and limitations to this progress file and `./REPORT.md`, then stage only Phase 6 files, check the staged diff, commit, push safely, and verify remote `main`.
+
+NOT DONE:
+- Phase 6 implementation, tests, final verification, report, commit, and GitHub delivery are pending.
+
+BROKEN / KNOWN ISSUES:
+- Current reader provider explicitly rejects CBZ; current CBZ validator accepts GIF/BMP/AVIF extensions in addition to the requested JPG/PNG/WEBP set.
+
+NOT VERIFIED:
+- The Phase 6 reader and device-specific image/memory behavior are not implemented or verified yet.
+
+DECISIONS AND DEVIATIONS:
+- Phase 5 meets the Phase 6 precondition based on its recorded PASSED evidence and the local/remote hash match; analyzer and tests were rerun as regression checks.
+- No package is being added. Candidate package facts are recorded above; custom indexing is selected to preserve Phase 4 validation and avoid full-archive extraction/materialization.
+- No APK prohibition was supplied for Phase 6. The required debug build check remains planned; device/emulator availability will be checked and reported honestly.
+- Do not stage the unrelated untracked owner plan or logo files.
+
+PACKAGES ADDED:
+- None.
+
+COMMANDS RUN:
+- `flutter analyze` — exit 0; `No issues found! (ran in 9.0s)`.
+- `flutter test -r expanded` — exit 0; `All tests passed!` (37 tests).
+- `git status --short --branch`, `git rev-parse HEAD`, `git ls-remote origin refs/heads/main` — current local HEAD and remote `main` both `ceb43ecca01b9b9e9281b77ac3b4050376588f0b`; only pre-existing untracked owner files remain.
+- Official pub.dev `archive` package metadata/page fetched; `archive 4.7.1` reports MIT, Android platform support, and publication date 2026-11-13.
+
+## Phase 6 verification — 2026-11-26
+
+STATUS: PASSED — local phase gate; GitHub delivery is pending the scoped commit/push verification below.
+
+DONE:
+- Added secure CBZ indexing and on-demand page reads reusing the existing ZIP validation checks, with allowed JPG/JPEG/PNG/WEBP extensions, image signature validation, a 25 MiB per-page limit, and a bounded decompression sink. Local image folders are listed without following symlinks and are limited to 10,000 entries / 100 MiB. Evidence: `./lib/features/library/data/book_file_validator.dart`, `./lib/features/reader/data/comic_document_loader.dart`; `flutter test test/comic_reader_test.dart -r expanded` exited 0 with all 11 comic tests passing.
+- Added naturally sorted pages, a three-page byte LRU, Flutter image decoding capped at 2048 pixels wide, paged swipe and continuous vertical-list modes, LTR/RTL page direction, pinch/double-tap zoom, fit controls, debounced progress save/restore, bookmarks, history and reader routing. Evidence: `./lib/features/reader/domain/comic_document.dart`, `./lib/features/reader/domain/reader_document.dart`, `./lib/features/reader/application/reader_document_provider.dart`, `./lib/features/reader/presentation/comic_reader_screen.dart`, `./lib/features/reader/presentation/reader_screen.dart`.
+- Added generated CBZ tests for a >4 MiB archive, natural sort, stored and deflated entries, corrupt image signatures, malicious paths, decompression-limit enforcement despite false ZIP sizes, folder loading, LRU bounds, direction/position, and local bookmark/progress restore. Evidence: `./test/comic_reader_test.dart`; the full `flutter test -r expanded` run exited 0 with all 49 tests passing.
+- `dart format` reported 8 Phase 6 Dart files formatted with 0 changes on the final run. `flutter analyze` exited 0 with `No issues found! (ran in 17.0s)`.
+- `flutter build appbundle --debug` exited 0 and produced `./build/app/outputs/bundle/debug/app-debug.aab`. No APK build command was run.
+
+PLAN:
+1. Extend the ZIP validator and implement lazy CBZ/folder image loading — complete; synthetic safety tests pass.
+2. Route comic reading and add reader controls, navigation modes, position and bookmark integration — complete in source; real device rendering is not verified.
+3. Add generated comic tests and run formatter, analyzer, full tests, and debug build — complete; see real command results above and below.
+4. Append evidence to this file and `./REPORT.md`, stage only intended Phase 6 files, inspect, commit, push, and verify remote `main` — report update complete; GitHub delivery verification is pending.
+
+NOT DONE:
+- No Phase 6 source/test implementation item remains. Device-only checks and profiling remain outstanding as listed under NOT VERIFIED.
+
+BROKEN / KNOWN ISSUES:
+- CBZ indexing reads the compressed archive (up to the existing 100 MiB limit) into memory to reuse whole-file checksum and ZIP validation, although page entries are not all extracted; peak memory on low-end devices was not measured.
+- Gradle emitted the existing Kotlin Gradle Plugin migration warning for `pdfx`; the debug App Bundle build nevertheless exited 0.
+
+NOT VERIFIED:
+- `flutter devices` listed Linux desktop and Chrome only; no Android emulator or physical Android device was available. Actual paged/vertical touch behavior, image rendering, zoom, and visual LTR/RTL behavior have not been exercised on Android.
+- Peak memory and open/decode performance on a low-end device or a large real comic were not measured. The generated >4 MiB CBZ test verifies lazy entry loading and bounded page cache behavior, not device performance.
+- The continuous vertical reader UI was validated by analyzer/build and source review, not a dedicated widget or device interaction test.
+- No new package was added; the previously checked `archive 4.7.1` candidate was not selected because existing validation plus random-access file reads and Dart zlib cover this phase without another dependency.
+
+DECISIONS AND DEVIATIONS:
+- Selected a custom implementation using Flutter image widgets and Dart `RandomAccessFile`/raw zlib rather than an archive-rendering package. This reuses Phase 4 safety checks, avoids extracting every image at once, has no dependency/license/platform risk, and passed generated stored/deflated CBZ spike tests.
+- Used `ListView.builder` for genuine lazy vertical webtoon scrolling and `PageView.builder` for paged reading. LTR/RTL reverses paged navigation; users can toggle direction.
+- Debug build validation used `flutter build appbundle --debug`; no APK build command was run. The Android device checks were reported as NOT VERIFIED rather than inferred from desktop tests.
+- Do not stage the pre-existing owner files `./BOOKVERSE_PLAN.md` or `./BookVerse Mint Emblem(logo).png`.
+
+PACKAGES ADDED:
+- None.
+
+COMMANDS RUN:
+- `dart format lib/features/library/data/book_file_validator.dart lib/features/reader/application/reader_document_provider.dart lib/features/reader/domain/reader_document.dart lib/features/reader/presentation/reader_screen.dart lib/features/reader/data/comic_document_loader.dart lib/features/reader/domain/comic_document.dart lib/features/reader/presentation/comic_reader_screen.dart test/comic_reader_test.dart` — exit 0; final output `Formatted 8 files (0 changed) in 0.69 seconds.`
+- `flutter analyze` — exit 0; `No issues found! (ran in 17.0s)`.
+- `flutter test test/comic_reader_test.dart -r expanded` — exit 0; all 11 comic tests passed.
+- `flutter test -r expanded` — exit 0; full suite ended `All tests passed!` (49 tests).
+- `flutter build appbundle --debug` — exit 0; created `./build/app/outputs/bundle/debug/app-debug.aab`; no APK build command was run.
+- `flutter devices` — exit 0; Linux desktop and Chrome only, no Android emulator/device.
+- `git diff --check` — exit 0 before final report additions; staged diff check, commit, push, and remote hash verification are pending.
+
+## Phase 6 GitHub delivery — pending
+
+- Commit the validated Phase 6 source, test, progress, and report files only after checking the exact staged paths and `git diff --cached --check`. Push with a normal fast-forward update to `origin/main`, then append verified commit/remote-hash evidence here and in `./REPORT.md`.

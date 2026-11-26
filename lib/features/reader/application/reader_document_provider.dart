@@ -7,7 +7,9 @@ import '../../catalogue/domain/book.dart';
 import '../../library/application/library_providers.dart';
 import '../../library/data/download_manager.dart';
 import '../../library/data/library_repository.dart';
+import '../data/comic_document_loader.dart';
 import '../data/reader_document_loader.dart';
+import '../domain/comic_document.dart';
 import '../domain/reader_document.dart';
 
 final readerDocumentProvider = FutureProvider.family<ReaderDocument, String>((
@@ -23,9 +25,6 @@ final readerDocumentProvider = FutureProvider.family<ReaderDocument, String>((
   if (book == null) {
     throw const ReaderLoadException('This book is not available offline.');
   }
-  if (book.format == BookFormat.cbz) {
-    throw const ReaderLoadException('Comic books are not supported here.');
-  }
   final download = await repository.getDownload(book.id);
   if (download?.status != DownloadStatus.completed.name ||
       download?.path == null) {
@@ -33,20 +32,37 @@ final readerDocumentProvider = FutureProvider.family<ReaderDocument, String>((
       'Download this book before opening it in the offline reader.',
     );
   }
-  final File file = File(download!.path!);
-  if (!await file.exists()) {
-    throw const ReaderLoadException(
-      'The downloaded book file is missing. Download it again from Book Details.',
-    );
-  }
-
-  const ReaderDocumentLoader loader = ReaderDocumentLoader();
+  final String filePath = download!.path!;
+  final FileSystemEntityType sourceType = await FileSystemEntity.type(
+    filePath,
+    followLinks: false,
+  );
+  final ComicDocument? comicDocument;
   final List<ReaderChapter> chapters;
-  if (book.format == BookFormat.epub) {
-    chapters = await loader.loadEpub(file, book);
-  } else {
-    await loader.validatePdf(file, book);
+  if (book.format == BookFormat.cbz) {
+    if (sourceType != FileSystemEntityType.file &&
+        sourceType != FileSystemEntityType.directory) {
+      throw const ReaderLoadException(
+        'The downloaded comic file or image folder is missing or unsafe.',
+      );
+    }
+    comicDocument = await const ComicDocumentLoader().load(filePath, book);
     chapters = const <ReaderChapter>[];
+  } else {
+    if (sourceType != FileSystemEntityType.file) {
+      throw const ReaderLoadException(
+        'The downloaded book file is missing. Download it again from Book Details.',
+      );
+    }
+    final File file = File(filePath);
+    const ReaderDocumentLoader loader = ReaderDocumentLoader();
+    if (book.format == BookFormat.epub) {
+      chapters = await loader.loadEpub(file, book);
+    } else {
+      await loader.validatePdf(file, book);
+      chapters = const <ReaderChapter>[];
+    }
+    comicDocument = null;
   }
 
   await repository.cacheBook(book);
@@ -55,18 +71,21 @@ final readerDocumentProvider = FutureProvider.family<ReaderDocument, String>((
       .getProgress(book.id);
   final String location =
       progress?.location ??
-      (book.format == BookFormat.pdf
-          ? ReaderPosition.pdf(1)
-          : ReaderPosition.epub(0, 0));
+      switch (book.format) {
+        BookFormat.cbz => ReaderPosition.comic(0),
+        BookFormat.pdf => ReaderPosition.pdf(1),
+        BookFormat.epub => ReaderPosition.epub(0, 0),
+      };
   ref.invalidate(readingHistoryProvider);
   ref.invalidate(continueReadingProvider);
 
   return ReaderDocument(
     book: book,
-    filePath: file.path,
+    filePath: filePath,
     location: location,
     percentage: progress?.percentage ?? 0,
     chapters: chapters,
+    comicDocument: comicDocument,
   );
 });
 

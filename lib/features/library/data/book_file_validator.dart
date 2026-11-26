@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -10,6 +11,23 @@ const int maximumBookFileBytes = 100 * 1024 * 1024;
 const int maximumArchiveEntries = 10000;
 const int maximumArchiveUncompressedBytes = 500 * 1024 * 1024;
 const int maximumArchiveCompressionRatio = 100;
+const int maximumComicPageBytes = 25 * 1024 * 1024;
+
+class ValidatedCbzPage {
+  const ValidatedCbzPage({
+    required this.name,
+    required this.compressionMethod,
+    required this.compressedSize,
+    required this.uncompressedSize,
+    required this.localHeaderOffset,
+  });
+
+  final String name;
+  final int compressionMethod;
+  final int compressedSize;
+  final int uncompressedSize;
+  final int localHeaderOffset;
+}
 
 class FileValidationException implements Exception {
   const FileValidationException(this.reason);
@@ -38,6 +56,39 @@ class BookFileValidator {
     } on FileSystemException catch (error) {
       throw FileValidationException(
         'The downloaded file could not be read: ${error.message}',
+      );
+    }
+  }
+
+  Future<List<ValidatedCbzPage>> validateAndIndexCbz(
+    File file,
+    Book book,
+  ) async {
+    if (book.format != BookFormat.cbz) {
+      throw const FileValidationException('This book is not a CBZ archive.');
+    }
+    try {
+      final int length = await file.length();
+      if (length > maximumBookFileBytes) {
+        throw const FileValidationException(
+          'The book exceeds the 100 MiB limit.',
+        );
+      }
+      final Uint8List bytes = await file.readAsBytes();
+      final List<ValidatedCbzPage> pages = await Isolate.run(
+        () => _indexCbzBytes(bytes, book.toJson()),
+      );
+      if (pages.isEmpty) {
+        throw const FileValidationException(
+          'The CBZ archive contains no supported images.',
+        );
+      }
+      return pages;
+    } on FileValidationException {
+      rethrow;
+    } on FileSystemException catch (error) {
+      throw FileValidationException(
+        'The comic archive could not be read: ${error.message}',
       );
     }
   }
@@ -99,18 +150,9 @@ class BookFileValidator {
         }
       case BookFormat.cbz:
         final _ZipArchive archive = _inspectZip(bytes);
-        final bool hasImage = archive.entries.any((_ZipEntry entry) {
-          final String name = entry.name.toLowerCase();
-          return const <String>[
-            '.jpg',
-            '.jpeg',
-            '.png',
-            '.gif',
-            '.webp',
-            '.bmp',
-            '.avif',
-          ].any(name.endsWith);
-        });
+        final bool hasImage = archive.entries.any(
+          (_ZipEntry entry) => _isSupportedComicImage(entry.name),
+        );
         if (!hasImage) {
           throw const FileValidationException(
             'The CBZ archive contains no supported images.',
@@ -126,6 +168,43 @@ class BookFileValidator {
     }
     return digest;
   }
+}
+
+List<ValidatedCbzPage> _indexCbzBytes(
+  Uint8List bytes,
+  Map<String, Object?> bookJson,
+) {
+  const BookFileValidator validator = BookFileValidator();
+  validator.validateBytes(bytes, Book.fromJson(bookJson));
+  final _ZipArchive archive = _inspectZip(bytes);
+  return archive.entries
+      .where((_ZipEntry entry) => _isSupportedComicImage(entry.name))
+      .map((_ZipEntry entry) {
+        if (entry.compressedSize > maximumComicPageBytes ||
+            entry.uncompressedSize > maximumComicPageBytes) {
+          throw const FileValidationException(
+            'A comic page exceeds the 25 MiB page limit.',
+          );
+        }
+        return ValidatedCbzPage(
+          name: entry.name,
+          compressionMethod: entry.compressionMethod,
+          compressedSize: entry.compressedSize,
+          uncompressedSize: entry.uncompressedSize,
+          localHeaderOffset: entry.localHeaderOffset,
+        );
+      })
+      .toList(growable: false);
+}
+
+bool _isSupportedComicImage(String name) {
+  final String lowerName = name.toLowerCase();
+  return const <String>[
+    '.jpg',
+    '.jpeg',
+    '.png',
+    '.webp',
+  ].any(lowerName.endsWith);
 }
 
 bool _startsWith(Uint8List bytes, List<int> prefix) {

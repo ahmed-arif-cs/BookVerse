@@ -1,4 +1,5 @@
 import '../../catalogue/domain/book.dart';
+import 'comic_document.dart';
 
 class ReaderChapter {
   const ReaderChapter({required this.title, required this.text});
@@ -14,6 +15,7 @@ class ReaderDocument {
     required this.location,
     required this.percentage,
     this.chapters = const <ReaderChapter>[],
+    this.comicDocument,
   });
 
   final Book book;
@@ -21,8 +23,10 @@ class ReaderDocument {
   final String location;
   final double percentage;
   final List<ReaderChapter> chapters;
+  final ComicDocument? comicDocument;
 
   bool get isEpub => book.format == BookFormat.epub;
+  bool get isComic => book.format == BookFormat.cbz;
 }
 
 class ReaderBookmark {
@@ -46,6 +50,13 @@ class ReaderPosition {
       'epub:$chapter:${offset.toStringAsFixed(2)}';
 
   static String pdf(int page) => 'pdf:$page';
+
+  static String comic(int pageIndex) => 'comic:${pageIndex.clamp(0, 1 << 31)}';
+
+  static int comicPage(String? location) {
+    if (location == null || !location.startsWith('comic:')) return 0;
+    return int.tryParse(location.substring(6))?.clamp(0, 1 << 31) ?? 0;
+  }
 
   static int epubChapter(String? location) {
     if (location == null || !location.startsWith('epub:')) return 0;

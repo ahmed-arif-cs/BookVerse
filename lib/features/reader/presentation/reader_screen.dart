@@ -13,6 +13,7 @@ import '../../library/data/library_repository.dart';
 import '../application/reader_document_provider.dart';
 import '../application/reader_preferences_provider.dart';
 import '../domain/reader_document.dart';
+import 'comic_reader_screen.dart';
 import 'reader_settings_panel.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {
@@ -97,7 +98,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           ),
         ),
       ),
-      data: (ReaderDocument value) => _buildReader(value, preferences),
+      data: (ReaderDocument value) => value.isComic
+          ? ComicReaderScreen(
+              document: value,
+              initialLocation: widget.initialLocation,
+            )
+          : _buildReader(value, preferences),
     );
   }
 
