@@ -683,3 +683,103 @@ COMMANDS RUN:
 - `git commit -m "Phase 6: Comic / Manga Reader"` — exit 0; commit `902e0bf`.
 - `git push origin HEAD:main` — exit 0; output `ceb43ec..902e0bf HEAD -> main`.
 - Post-push `git fetch origin main`, `git rev-parse HEAD`, `git rev-parse origin/main`, and `git ls-remote origin refs/heads/main` — all commit hashes matched `902e0bf3ea1f49e4781a99c166fd164c958821b7`; tracked worktree clean.
+
+
+## Phase 7 & Cross-Framework Rewrite (Kotlin / Jetpack Compose M3) — 2026-11-28
+
+STATUS: PASSED
+
+DONE:
+- Rewrote BookVerse from Flutter/Dart into native Kotlin + Jetpack Compose (Material Design 3) under `app/` (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 24`, `applicationId = "com.agcompanies.bookverse"`), preserving `debug.keystore.base64` signingConfigs and removing legacy `/lib/`, `/test/`, `/android/`, `/pubspec.yaml`, `/analysis_options.yaml`, and `/.metadata` after compilation succeeded.
+- Implemented Mint + Glass theme (`app/src/main/java/com/agcompanies/bookverse/core/theme/Color.kt`, `Type.kt`, `Theme.kt`, `ContrastChecker.kt`) with bundled `Plus Jakarta Sans` (`app/src/main/res/font/plus_jakarta_sans.ttf`) and `Noto Nastaliq Urdu` (`app/src/main/res/font/noto_nastaliq_urdu.ttf`, SIL OFL 1.1 in `assets/fonts/OFL.txt`) and verified WCAG 2.1 contrast ratios in `AccessibilityContrastTest` (`TextPrimary/Bg=14.80:1`, `TextPrimary/Surface=15.28:1`, `TextPrimary/Glass=15.24:1`, `Surface/PrimaryDark=5.48:1`, `DeepTeal/Secondary=7.58:1`, `Sepia=10.37:1`, `DarkReader=14.89:1`, `TextSecondary/Surface=4.71:1`, `TextSecondary/Bg=4.56:1`).
+- Implemented full bilingual English (`app/src/main/res/values/strings.xml`) and Urdu (`app/src/main/res/values-ur/strings.xml`) support with instant in-app language switching (`Follow device`, `English`, `Urdu`) via `AppLanguageManager.kt`, `locales_config.xml`, full RTL layout mirroring (`LocalLayoutDirection`), and `Icons.AutoMirrored`. Verified exact key parity, placeholders, and dynamic English -> Urdu RTL switching across screens and drawer in `LocalizationCompletenessTest` and `BookVerseUiAccessibilityTest`.
+- Implemented all core screens and navigation in `app/src/main/java/com/agcompanies/bookverse/app/BookVerseShell.kt` and feature packages (`HomeScreen.kt`, `DiscoverScreen.kt`, `BookDetailsScreen.kt`, `LibraryScreen.kt`, `SettingsScreen.kt`, `PlaceholderScreen.kt`, `CatalogueDebugControls.kt`): type-safe `@Serializable` Navigation Compose routes (`Routes.kt`), adaptive `NavigationBar`/`NavigationRail`, mandatory drawer with all required items and `STUB` markers for Share/Rate Us. Fixed a Material 3 `Surface`/`graphicsLayer` pointer hit-test issue in `BookVerseDrawerContent` so real touch clicks on drawer entries work reliably in both LTR and RTL.
+- Implemented Room SQLite + FTS4 database (`BookDatabase.kt`, `LibraryRepository.kt`), HTTPS-only bounded downloads (`DownloadManager.kt`, 100 MiB cap), strict `BookFileValidator.kt` (PDF/EPUB/CBZ magic headers, SHA-256, safe ZIP paths, ZIP-bomb ratio/size/entry limits), and offline flat EPUB (`EpubDocumentLoader.kt` with `<script>`/`fetch(` stripping), PDF (`PdfPageRenderer.kt`), and CBZ (`ComicDocumentLoader.kt` with natural sorting & 3-page LRU cache) readers (`ReaderScreen.kt`, `ComicReaderScreen.kt`, `ReaderSettingsSheet.kt`, `ReaderPreferencesStore.kt`) with RTL paging for Urdu books.
+- Implemented low-end performance optimization and monitoring (`DevicePerformanceMonitor.kt`): "Reduce effects" toggle in Settings + one-time non-intrusive suggestion dialog triggered by low-RAM devices (`ActivityManager.isLowRamDevice` or `<= 3072 MB`) or slow frames (`Window.OnFrameMetricsAvailableListener` in `MainActivity.kt`), `48dp` minimum touch targets, `contentDescription` on interactive icons/covers, and `2.0x` system font-scale verified in `BookVerseUiAccessibilityTest`.
+- Verified `compile_applet` (`Build succeeded - the applet is compiled`), `gradle :app:assembleDebug --console=plain` (`BUILD SUCCESSFUL in 1s`, exit code 0), and `gradle :app:testDebugUnitTest --console=plain` (`BUILD SUCCESSFUL in 20s`, 17/17 tests passed across 6 test suites, 0 failed, 0 skipped, 0 errors).
+
+NOT DONE:
+- Real unified catalogue URL / GitHub Pages JSON fetch pipeline remains out of scope for Phase 8; Home/Discover currently use clearly labeled `MOCK` fixtures in `MockCatalogueRepository.kt`.
+- Android instrumented / on-device tests were not run because no Android emulator or ADB exists in this container environment.
+
+BROKEN / KNOWN ISSUES:
+- In `BookVerseDrawerContent`, Material 3 `ModalDrawerSheet`/`Surface` (which wraps content in `graphicsLayer` + `pointerInput(Unit) {}`) caused pointer hit-testing inside `ModalNavigationDrawer` to fall through to the scrim in Compose UI tests; replaced the drawer sheet container with a styled `Box` (`background` + `border` matching Mint + Glass and `LocalContentColor`) and verified real `performClick()` navigation in both English LTR and Urdu RTL.
+
+NOT VERIFIED:
+- Visual rendering on a physical Android device or streaming emulator (no emulator/ADB is accessible to the agent in this environment): `Noto Nastaliq Urdu` glyph shaping, RTL swipe/page-turn feel, PDF rendering visual output, and real-device cold start / memory / `FrameMetrics` triggers.
+- Native Urdu phrasing review for technical terms (`عارضی`, `ڈیبگ حالت`, `بصری اثرات`, `اسٹوریج`, `کیٹلاگ`, `اجازت نامہ اور حوالہ`, `STUB` badge, and validation error strings in `app/src/main/res/values-ur/strings.xml`) — added to `HUMAN_TODO.md`.
+- GitHub commit/push for this rewrite/Phase 7 workspace change has not been run yet.
+
+DECISIONS AND DEVIATIONS:
+- Performed a full cross-framework rewrite from Flutter/Dart to native Kotlin + Jetpack Compose M3 per environment/user direction, mapping Flutter dependencies (`Riverpod`, `GoRouter`, `Drift`, `Dio`, `epubx`, `pdfx`) to native Android equivalents (`ViewModel` + `StateFlow`, `Navigation Compose` `@Serializable`, `Room` + FTS4, `OkHttp`, `DocumentBuilderFactory` EPUB XML parser, Android `PdfRenderer`, `ZipInputStream`/`ZipFile` CBZ loader, `DataStore`/`SharedPreferences`).
+- Used `DocumentBuilderFactory` (with XXE hardening) in `EpubDocumentLoader.kt` instead of `XmlPullParserFactory` so EPUB parsing executes cleanly in both Android runtime and JVM unit tests.
+- Replaced `ModalDrawerSheet` with a Mint + Glass styled `Box` in `BookVerseShell.kt` to ensure reliable touch hit-testing inside `ModalNavigationDrawer`.
+
+PACKAGES ADDED (`gradle/libs.versions.toml`):
+- `androidx.core:core-ktx` 1.16.0 — Apache-2.0 — Android support: Yes.
+- `androidx.appcompat:appcompat` 1.7.1 — Apache-2.0 — Android support: Yes.
+- `androidx.lifecycle:lifecycle-*` 2.9.0 — Apache-2.0 — Android support: Yes.
+- `androidx.activity:activity-compose` 1.10.1 — Apache-2.0 — Android support: Yes.
+- `androidx.compose:compose-bom` 2025.05.00 (UI, Graphics, Material3, Material Icons Extended) — Apache-2.0 — Android support: Yes.
+- `androidx.navigation:navigation-compose` 2.9.0 — Apache-2.0 — Android support: Yes.
+- `org.jetbrains.kotlinx:kotlinx-serialization-json` 1.8.1 — Apache-2.0 — Android support: Yes.
+- `org.jetbrains.kotlinx:kotlinx-coroutines-android` 1.10.2 — Apache-2.0 — Android support: Yes.
+- `androidx.room:room-runtime` / `room-ktx` / `room-compiler` 2.7.1 — Apache-2.0 — Android support: Yes.
+- `androidx.datastore:datastore-preferences` 1.1.6 — Apache-2.0 — Android support: Yes.
+- `com.squareup.okhttp3:okhttp` 4.12.0 — Apache-2.0 — Android support: Yes.
+- Test dependencies: `junit` 4.13.2 (EPL-1.0), `robolectric` 4.14.1 (MIT), `androidx.test:core-ktx` 1.6.1 (Apache-2.0), `androidx.test.ext:junit` 1.2.1 (Apache-2.0), `okhttp-mockwebserver` 4.12.0 (Apache-2.0), `kotlinx-coroutines-test` 1.10.2 (Apache-2.0).
+- Fonts bundled via `font-util`: `Noto Nastaliq Urdu` (`noto_nastaliq_urdu.ttf`, SIL OFL 1.1) and `Plus Jakarta Sans` (`plus_jakarta_sans.ttf`, SIL OFL 1.1).
+
+COMMANDS RUN:
+- `gradle :app:testDebugUnitTest --console=plain` — exit code 0; `BUILD SUCCESSFUL in 20s`; 17 tests completed, 0 failed, 0 skipped across `AccessibilityContrastTest` (1), `BookAndValidationTest` (4), `BookVerseUiAccessibilityTest` (3), `LibraryAndDownloadTest` (3), `LocalizationCompletenessTest` (2), `ReaderAndComicLoaderTest` (4).
+- `compile_applet` — `Build succeeded - the applet is compiled`.
+- `gradle :app:assembleDebug --console=plain` — exit code 0; `BUILD SUCCESSFUL in 1s` (`app/build/outputs/apk/debug/output-metadata.json` verified).
+
+## Phase 8: Catalogue Builder & Real Content Pipeline — 2026-11-30
+
+STATUS: PASSED (local build, Python & Android unit/Robolectric tests, live 360-book smoke catalogue build & validation; GitHub Pages deployment & git push pending in HUMAN_TODO.md)
+
+DONE:
+- Verified content source policies and GitHub Pages limits in `docs/SOURCES.md` (included Gutendex/Project Gutenberg `copyright == false` + HTTPS EPUB and conservative per-item `licenseurl`-verified Internet Archive comics; excluded Standard Ebooks due to Patron-only OPDS / anti-scraper ban notice, Wikisource as HTML/wiki text, Open Library as metadata-only/lending, and Rekhta/Urdu libraries pending written permission).
+- Implemented modular Python pipeline under `catalogue_builder/` (`requirements.txt`, `README.md`, `http_client.py`, `license_filter.py`, `fetchers.py`, `validator.py`, `build.py`, `schema/catalogue.schema.json`, `curated/urdu.json`, `blocklist.json`, `tests/__init__.py`, `tests/test_catalogue_builder.py`):
+  - Enforces HTTPS-only URLs, polite rate limiting + `Retry-After` / backoff (`timeout_sec = 45.0`, `max_retries = 4`), unfiltered cached `/books/` Gutendex endpoint with strict local filtering (`copyright is False`, `languages == ["en"]`, HTTPS EPUB), strict per-item Internet Archive `licenseurl` check (`PDM 1.0`, `CC0 1.0`, `CC BY`, `CC BY-SA`) rejecting `inlibrary`/`printdisabled`/`LCP Encrypted EPUB`/`Daisy`/`private`, curated Urdu JSON loader, takedown `blocklist.json`, gzip output (`catalogue.json.gz`), and JSON schema validation.
+  - Updated `catalogue_builder/tests/test_catalogue_builder.py` and ran `python3 -m unittest discover -s catalogue_builder/tests -v`: `Ran 8 tests in 0.004s OK` (exit code 0).
+  - Ran live smoke build (`--gutendex-target 320 --ia-comics-target 40 --delay-sec 0.2 --strict-sources`) + validator: produced **360 books** (`en: 360`; `Novels: 262, Stories: 43, Poetry: 15, Comics: 40`; `epub: 320, pdf: 26, cbz: 14`), **106 rejected** with logged reasons, `sourceErrors: []`, `Validation PASSED: 0 errors.`, `catalogue.json` = `608K`, `catalogue.json.gz` = `143K`.
+- Added weekly + manual GitHub Actions workflow `.github/workflows/build_catalogue.yml` (Sunday `04:00 UTC` cron + `workflow_dispatch`, unit tests, build 3,000 Gutendex + 40 IA comics, schema validation, `< 100 MB` size guard well below GitHub Pages 1 GB limit, `index.html`, `configure-pages@v5`, `upload-pages-artifact@v3`, `deploy-pages@v4`) and updated `.gitignore` for `dist/` and `__pycache__/`.
+- Implemented Android remote sync, Room v2 cache, offline fallback banner, and copyright reporting:
+  - `CatalogueConfig.kt` with placeholder `CATALOGUE_BASE_URL = "https://ahmed-arif-cs.github.io/BookVerse/catalogue.json"` and `COPYRIGHT_REPORT_EMAIL = "copyright-placeholder@bookverse.example"`.
+  - `BookDatabase.kt` (`version = 2`) + `MIGRATION_1_2` + `CatalogueBookEntity`, `CatalogueSyncEntity`, `CopyrightReportEntity`, and `LibraryRepository.kt` methods.
+  - `CatalogueQuery.kt`, `CatalogueRepository.kt`, `MockCatalogueRepository.kt`, and `RemoteCatalogueRepository.kt` (HTTPS-only guard, OkHttp ETag/`If-None-Match` 304 caching, automatic gzip decompression, malformed-record skip, Room cache persistence, offline cache fallback `isOfflineFallback = true`).
+  - Updated `BookFileValidator.kt` (allows `.epub3.images`/`.epub.images`/`.epub.noimages`, supports `"unavailable"` checksum sentinel while still computing SHA-256 and enforcing HTTPS/size/magic/ZIP-bomb checks) and `DownloadManager.kt` (`application/x-cbz`, `binary/octet-stream`).
+  - Added `ReportCopyrightDialog.kt` (`buildCopyrightMailtoIntent` + persisted Room report) and wired sync/banner/report/non-mock badge logic across `AppContainer.kt`, `BookVerseViewModel.kt`, `BookVerseShell.kt`, `HomeScreen.kt`, `DiscoverScreen.kt`, `BookDetailsScreen.kt`, `SettingsScreen.kt`, `BookVerseComponents.kt`, `res/values/strings.xml`, and `res/values-ur/strings.xml`.
+- Updated `BookVerseUiAccessibilityTest.kt` (deterministic `MockCatalogueRepository` override for UI tests) and added `RemoteCatalogueAndCopyrightTest.kt` (5 `MockWebServer` + `GzipSink` + Room migration + Compose UI tests).
+- Verified Android build & full test suite: `compile_applet` (`Build succeeded - the applet is compiled`) and `gradle :app:testDebugUnitTest --console=plain` (`BUILD SUCCESSFUL in 24s`, **22/22 tests passed across 7 suites**: `AccessibilityContrastTest` 1, `BookAndValidationTest` 4, `BookVerseUiAccessibilityTest` 3, `LibraryAndDownloadTest` 3, `LocalizationCompletenessTest` 2, `ReaderAndComicLoaderTest` 4, `RemoteCatalogueAndCopyrightTest` 5).
+
+NOT DONE:
+- Full 3,000-book live Gutendex run (`--gutendex-target 3000`) timed out at the 6-minute command timeout in this execution container (`task-839` / `task-874` / `task-907`), whereas the 360-book live run (`320` Gutendex + `40` IA comics) completed cleanly in ~75s.
+- Git commit/push (`Phase 8: Catalogue Builder & Real Content Pipeline`) could not run inside this container because `.git` does not exist (`fatal: not a git repository`).
+- Live GitHub Pages workflow run and remote fetch against the published `https://ahmed-arif-cs.github.io/BookVerse/catalogue.json` URL require owner push + GitHub Pages enablement (`HUMAN_TODO.md`).
+- APK build was not executed (not required for Phase 8 acceptance checks; debug compilation and unit/Robolectric tests were verified).
+
+BROKEN / KNOWN ISSUES:
+- Filtered Gutendex queries (`?languages=en&copyright=false`) intermittently timed out on `gutendex.com` page 2+ due to uncached origin DB queries; switched `fetch_gutendex_books` to unfiltered `/books/` (Cloudflare CDN cached) with strict local Python filtering, plus late-page graceful stop so partial results are not discarded.
+- No verified Urdu books are populated yet in `catalogue_builder/curated/urdu.json` pending written rights-holder permission (`HUMAN_TODO.md`).
+
+NOT VERIFIED:
+- Physical Android device / streaming emulator visual verification of cached offline banner, `Report copyright` mailto app launch, and live Project Gutenberg / Internet Archive download flow on device.
+- Full 3,000-book live runtime duration on GitHub Actions `ubuntu-latest` (verified at 360 books live + stubbed unit tests; 3,000-book extrapolation ~5.1 MB JSON / ~1.2 MB gzipped stays well below GitHub Pages 1 GB limit).
+- Native Urdu review of new Phase 8 strings (`offline_cached_catalogue_banner`, `report_copyright_*`).
+
+DECISIONS AND DEVIATIONS:
+- Used Python stdlib (`urllib.request`, `gzip`, `jsonschema` optional fallback + manual structural validator) in `catalogue_builder/` so CI/local runs need zero heavy dependencies (`requirements.txt` contains `jsonschema>=4.20,<5`).
+- Used `"unavailable"` sentinel for remote Gutendex/IA items lacking pre-published SHA-256 while retaining strict byte size (`<= 100 MiB`), HTTPS, magic byte, and ZIP-bomb checks in `BookFileValidator.kt` (unless `--compute-checksums` is passed).
+- Kept `CATALOGUE_BASE_URL` and `COPYRIGHT_REPORT_EMAIL` as clearly marked placeholders in `CatalogueConfig.kt` and documented owner replacement/Pages setup in `HUMAN_TODO.md`.
+
+PACKAGES ADDED:
+- None (Android `gradle/libs.versions.toml` already had OkHttp, Room, MockWebServer, Kotlinx Serialization; Python uses stdlib + `jsonschema` in `catalogue_builder/requirements.txt` with built-in fallback).
+
+COMMANDS RUN:
+- `python3 -m unittest discover -s catalogue_builder/tests -v` — exit code 0, `Ran 8 tests in 0.004s OK`.
+- `python3 -m catalogue_builder.build --output /tmp/bookverse_smoke/catalogue.json --report /tmp/bookverse_smoke/build_report.json --gutendex-target 320 --ia-comics-target 40 --delay-sec 0.2 --strict-sources && python3 -m catalogue_builder.validator /tmp/bookverse_smoke/catalogue.json` — exit code 0, `360` books (`320 epub, 26 pdf, 14 cbz`), `106` rejected, `Validation PASSED: 0 errors.`.
+- `gradle :app:testDebugUnitTest --console=plain` — exit code 0, `BUILD SUCCESSFUL in 24s`, `22/22` tests passed across 7 suites (`0` failed, `0` skipped, `0` errors).
+- `compile_applet` — `Build succeeded - the applet is compiled`.

@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BookVerse</string>
+    <string name="app_tagline">زیادہ پڑھیں۔ زیادہ تصور کریں۔</string>
+    <string name="logo_placeholder">لوگو پلیس ہولڈر</string>
+
+    <!-- Navigation & Drawer -->
+    <string name="nav_home">ہوم</string>
+    <string name="nav_discover">دریافت کریں</string>
+    <string name="nav_library">لائبریری</string>
+    <string name="nav_settings">ترتیبات</string>
+    <string name="drawer_my_library">میری لائبریری</string>
+    <string name="drawer_downloads">ڈاؤن لوڈز</string>
+    <string name="drawer_bookmarks">بک مارکس</string>
+    <string name="drawer_history">مطالعے کی تاریخ</string>
+    <string name="drawer_lists">مطالعہ فہرستیں</string>
+    <string name="drawer_achievements">کامیابیاں</string>
+    <string name="drawer_help">مدد اور رہنمائی</string>
+    <string name="drawer_about">تعارف</string>
+    <string name="drawer_share">شیئر کریں</string>
+    <string name="drawer_rate_us">ریٹنگ دیں</string>
+    <string name="drawer_profile_title">قاری (عارضی)</string>
+    <string name="drawer_profile_subtitle">مقامی پروفائل · آف لائن</string>
+    <string name="stub_badge">STUB</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_open_menu">مینو کھولیں</string>
+    <string name="cd_search_catalogue">کتب خانہ تلاش کریں</string>
+    <string name="cd_reader_profile">قاری پروفائل کھولیں</string>
+    <string name="cd_back">واپس جائیں</string>
+    <string name="cd_clear_search">تلاش صاف کریں</string>
+    <string name="cd_previous_page">پچھلا صفحہ</string>
+    <string name="cd_next_page">اگلا صفحہ</string>
+    <string name="cd_delete_download">ڈاؤن لوڈ حذف کریں</string>
+    <string name="cd_bookmark_add">بک مارک شامل کریں</string>
+    <string name="cd_bookmark_remove">بک مارک ہٹائیں</string>
+    <string name="cd_more_options">مزید اختیارات</string>
+    <string name="cd_chapters_or_pages">ابواب یا صفحات</string>
+    <string name="cd_reader_appearance">مطالعے کی ظاہری ترتیب</string>
+    <string name="cd_comic_mode_vertical">عمودی اسکرول موڈ</string>
+    <string name="cd_comic_mode_paged">صفحہ وار مطالعہ</string>
+    <string name="cd_comic_direction_rtl">دائیں سے بائیں پڑھیں</string>
+    <string name="cd_comic_direction_ltr">بائیں سے دائیں پڑھیں</string>
+    <string name="cd_comic_fit_width">چوڑائی کے مطابق</string>
+    <string name="cd_comic_fit_screen">اسکرین کے مطابق</string>
+    <string name="cd_book_cover">%1$s کا سرورق</string>
+    <string name="cd_continue_reading_open">%1$s کا مطالعہ جاری رکھیں</string>
+    <string name="cd_list_actions">%1$s کے اختیارات</string>
+
+    <!-- Home Screen -->
+    <string name="home_kicker">آپ کا ذاتی مطالعہ خانہ</string>
+    <string name="home_headline">ایسی کہانی تلاش کریں جو دل میں اتر جائے۔</string>
+    <string name="continue_reading_title">مطالعہ جاری رکھیں</string>
+    <string name="continue_reading_empty_title">آپ کا مطالعے کا سفر یہاں سے شروع ہوتا ہے</string>
+    <string name="continue_reading_empty_desc">جو کتابیں آپ پڑھیں گے وہ یہاں نظر آئیں گی۔</string>
+    <string name="lang_all">تمام</string>
+    <string name="lang_urdu">اردو</string>
+    <string name="lang_english">انگریزی</string>
+    <string name="shelf_recently_added">حالیہ شامل کردہ</string>
+    <string name="shelf_urdu_classics">اردو کلاسکس</string>
+    <string name="shelf_free_english_novels">مفت انگریزی ناول</string>
+    <string name="shelf_empty">اس فہرست میں کوئی کتاب موجود نہیں۔</string>
+    <string name="home_empty_title">کوئی کتاب دستیاب نہیں</string>
+    <string name="home_empty_desc">دوسری زبان منتخب کریں یا بعد میں دیکھیں۔</string>
+    <string name="home_error_title">کیٹلاگ لوڈ نہیں ہو سکا</string>
+    <string name="home_error_desc">انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="offline_simulation_home">آف لائن موڈ · عارضی نمونہ کتب</string>
+    <string name="offline_simulation_details">آف لائن موڈ · عارضی تفصیلات</string>
+    <string name="offline_cached_catalogue_banner">آف لائن · محفوظ شدہ کیٹلاگ دکھایا جا رہا ہے</string>
+    <string name="retry">دوبارہ کوشش کریں</string>
+    <string name="debug_state_label">ڈیبگ حالت</string>
+
+    <!-- Discover Screen -->
+    <string name="discover_search_hint">کتابیں، مصنفین یا موضوعات تلاش کریں</string>
+    <string name="category_all">تمام اصناف</string>
+    <string name="category_poetry">شاعری</string>
+    <string name="category_novels">ناول</string>
+    <string name="category_stories">کہانیاں</string>
+    <string name="category_comics">کامکس</string>
+    <string name="filter_language_all">تمام زبانیں</string>
+    <string name="filter_free">مفت</string>
+    <string name="filter_public_domain">پبلک ڈومین</string>
+    <string name="filter_format_any">کوئی بھی فارمیٹ</string>
+    <string name="discover_empty_title">کوئی کتاب نہیں ملی</string>
+    <string name="discover_empty_desc">تلاش یا فلٹرز تبدیل کر کے دوبارہ کوشش کریں۔</string>
+    <string name="discover_error_title">تلاش فی الحال دستیاب نہیں</string>
+    <string name="discover_error_desc">براہ کرم کیٹلاگ دوبارہ لوڈ کریں۔</string>
+    <string name="discover_page_summary">صفحہ %1$d · %2$d نتائج</string>
+    <string name="badge_mock_public_domain">نمونہ · پبلک ڈومین</string>
+    <string name="cover_mock_badge">نمونہ</string>
+
+    <!-- Book Details -->
+    <string name="book_details_title">کتاب کی تفصیلات</string>
+    <string name="book_not_found_title">کتاب نہیں ملی</string>
+    <string name="book_not_found_desc">یہ کتاب فی الحال کیٹلاگ میں دستیاب نہیں۔</string>
+    <string name="book_details_error_title">کتاب کی تفصیلات دستیاب نہیں</string>
+    <string name="book_details_error_desc">براہ کرم دوبارہ لوڈ کرنے کی کوشش کریں۔</string>
+    <string name="book_mock_meta">نمونہ ڈیٹا · %1$s · %2$s</string>
+    <string name="book_real_meta">%1$s · %2$s</string>
+    <string name="percent_downloaded">%1$d%% ڈاؤن لوڈ مکمل</string>
+    <string name="action_read">پڑھیں</string>
+    <string name="action_download">ڈاؤن لوڈ کریں</string>
+    <string name="action_resume">جاری رکھیں</string>
+    <string name="action_pause">روکیں</string>
+    <string name="action_cancel">منسوخ کریں</string>
+    <string name="action_delete">حذف کریں</string>
+    <string name="action_bookmark">بک مارک</string>
+    <string name="action_bookmarked">بک مارک شدہ</string>
+    <string name="action_add_to_list">فہرست میں شامل کریں</string>
+    <string name="about_this_book">اس کتاب کے بارے میں</string>
+    <string name="license_and_attribution">اجازت نامہ اور حوالہ</string>
+    <string name="meta_source">ذریعہ</string>
+    <string name="meta_license">لائسنس</string>
+    <string name="meta_attribution">انتساب</string>
+    <string name="meta_permission_status">اجازت کی صورتحال</string>
+    <string name="dialog_add_to_list_title">مطالعہ فہرست میں شامل کریں</string>
+    <string name="msg_create_list_first">پہلے میری لائبریری میں ایک مطالعہ فہرست بنائیں۔</string>
+    <string name="msg_added_to_list">مطالعہ فہرست میں شامل کر دی گئی۔</string>
+    <string name="msg_add_to_list_failed">کتاب کو فہرست میں شامل نہیں کیا جا سکا۔</string>
+    <string name="msg_download_failed_start">ڈاؤن لوڈ شروع نہیں ہو سکا: %1$s</string>
+    <string name="msg_download_action_failed">ڈاؤن لوڈ کا عمل ناکام رہا: %1$s</string>
+    <string name="msg_bookmark_failed">بک مارک محفوظ نہیں ہو سکا: %1$s</string>
+
+    <!-- Library Screen -->
+    <string name="library_tab_downloaded">ڈاؤن لوڈ شدہ</string>
+    <string name="library_tab_bookmarks">بک مارکس</string>
+    <string name="library_tab_history">تاریخ</string>
+    <string name="library_tab_lists">فہرستیں</string>
+    <string name="library_empty_downloads_title">ابھی کوئی ڈاؤن لوڈ نہیں</string>
+    <string name="library_empty_downloads_desc">آف لائن پڑھنے کے لیے محفوظ کی گئی کتابیں یہاں دکھائی دیں گی۔</string>
+    <string name="library_empty_bookmarks_title">ابھی کوئی بک مارک نہیں</string>
+    <string name="library_empty_bookmarks_desc">مطالعے کے دوران کسی مقام کو محفوظ کریں تاکہ یہاں مل سکے۔</string>
+    <string name="library_empty_history_title">مطالعے کی تاریخ خالی ہے</string>
+    <string name="library_empty_history_desc">جو کتابیں آپ کھولیں گے وہ یہاں درج ہوں گی۔</string>
+    <string name="library_empty_lists_title">مطالعہ فہرست بنائیں</string>
+    <string name="library_empty_lists_desc">اپنی پسند یا موضوع کے مطابق کتابوں کی درجہ بندی کریں۔</string>
+    <string name="library_error_title">لائبریری لوڈ نہیں ہو سکی</string>
+    <string name="library_error_desc">فون کی اسٹوریج چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="bookmark_page_label">صفحہ %1$d</string>
+    <string name="bookmark_chapter_label">باب %1$d</string>
+    <string name="bookmark_saved_position">محفوظ شدہ مقام</string>
+    <string name="new_list">نئی فہرست</string>
+    <string name="reading_list_title">مطالعہ فہرست</string>
+    <string name="list_empty_title">یہ فہرست خالی ہے</string>
+    <string name="list_empty_desc">شروع کرنے کے لیے کتاب کی تفصیلات سے کتاب شامل کریں۔</string>
+    <string name="dialog_new_list">نئی مطالعہ فہرست</string>
+    <string name="dialog_rename_list">فہرست کا نام تبدیل کریں</string>
+    <string name="dialog_list_name_label">فہرست کا نام</string>
+    <string name="action_rename">نام تبدیل کریں</string>
+    <string name="action_save">محفوظ کریں</string>
+    <string name="dialog_delete_list_title">مطالعہ فہرست حذف کریں؟</string>
+    <string name="dialog_delete_list_body">“%1$s” اور اس میں محفوظ کتابیں ہٹا دی جائیں گی۔</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_section_preferences">ترجیحات</string>
+    <string name="settings_language_title">زبان</string>
+    <string name="settings_language_system">فون کی زبان (%1$s)</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_urdu">اردو</string>
+    <string name="settings_language_dialog_title">ایپ کی زبان منتخب کریں</string>
+    <string name="settings_theme_title">تھیم</string>
+    <string name="settings_theme_subtitle">منٹ روشن تھیم</string>
+    <string name="settings_reader_defaults_title">ریڈر کی بنیادی ترتیبات</string>
+    <string name="settings_reader_defaults_subtitle">فونٹ، سطروں کا فاصلہ، تھیم اور روشنی</string>
+    <string name="settings_storage_title">اسٹوریج</string>
+    <string name="settings_storage_used">ڈاؤن لوڈز میں %1$s استعمال شدہ</string>
+    <string name="settings_storage_clear">ڈاؤن لوڈز صاف کریں</string>
+    <string name="settings_storage_clear_title">ڈاؤن لوڈ شدہ کتابیں حذف کریں؟</string>
+    <string name="settings_storage_clear_body">اس سے ڈاؤن لوڈ شدہ فائلیں فون سے ہٹ جائیں گی۔ بک مارکس، تاریخ اور فہرستیں محفوظ رہیں گی۔</string>
+    <string name="settings_storage_cleared">ڈاؤن لوڈ شدہ فائلیں صاف کر دی گئیں۔</string>
+    <string name="settings_reduce_effects_title">بصری اثرات کم کریں</string>
+    <string name="settings_reduce_effects_subtitle">بہتر کارکردگی کے لیے شیشے کا بلر بند کریں</string>
+    <string name="settings_about_section">تعارف اور مدد</string>
+    <string name="settings_about_privacy_title">تعارف / رازداری</string>
+    <string name="settings_about_privacy_subtitle">آف لائن ریڈر · کوئی ٹریکنگ نہیں</string>
+    <string name="settings_report_copyright_title">کاپی رائٹ کی اطلاع</string>
+    <string name="settings_report_copyright_subtitle">کسی کتاب کے کاپی رائٹ یا ہٹانے کی درخواست بھیجیں</string>
+    <string name="report_copyright_dialog_title">کاپی رائٹ کی اطلاع دیں</string>
+    <string name="report_copyright_dialog_desc">کتاب کی کاپی رائٹ یا ہٹانے کی درخواست محفوظ کریں۔ کتاب کی شناخت، عنوان اور ذریعے کے ساتھ ای میل مسودہ کھل جائے گا۔</string>
+    <string name="report_copyright_book_id_label">کتاب کی شناخت (ID)</string>
+    <string name="report_copyright_book_title_label">کتاب کا عنوان</string>
+    <string name="report_copyright_source_label">ذریعہ</string>
+    <string name="report_copyright_reason_label">تفصیلات (اختیاری)</string>
+    <string name="report_copyright_submit">اطلاع بھیجیں</string>
+    <string name="report_copyright_saved">کاپی رائٹ کی اطلاع محفوظ کر لی گئی۔</string>
+    <string name="report_copyright_pick_cached">کیٹلاگ سے منتخب کریں</string>
+
+    <!-- Reduce Effects Auto Suggestion -->
+    <string name="reduce_effects_suggestion_title">کیا بصری اثرات ہلکے کیے جائیں؟</string>
+    <string name="reduce_effects_suggestion_body">BookVerse نے کم میموری یا سست فریم محسوس کیے ہیں۔ بصری اثرات کم کرنے سے اسکرولنگ زیادہ ہموار ہو جائے گی۔</string>
+    <string name="reduce_effects_suggestion_accept">آن کریں</string>
+    <string name="reduce_effects_suggestion_decline">ایسے ہی رہنے دیں</string>
+
+    <!-- Reader -->
+    <string name="reader_title">ریڈر</string>
+    <string name="reader_open_error_title">یہ کتاب نہیں کھولی جا سکی</string>
+    <string name="reader_try_again">دوبارہ کوشش کریں</string>
+    <string name="reader_no_chapters">اس ای پب میں پڑھنے کے لیے کوئی باب نہیں۔</string>
+    <string name="reader_chapter_progress">%1$d / %2$d</string>
+    <string name="reader_page_label">صفحہ %1$d</string>
+    <string name="reader_page_of">صفحہ %1$d / %2$d</string>
+    <string name="reader_toc">فہرستِ ابواب</string>
+    <string name="reader_saved_bookmarks">محفوظ شدہ بک مارکس</string>
+    <string name="reader_reset_zoom">زوم ری سیٹ کریں</string>
+    <string name="reader_go_to_page">صفحے پر جائیں</string>
+    <string name="reader_page_range">1 – %1$d</string>
+    <string name="reader_go">جائیں</string>
+    <string name="reader_appearance_title">ریڈر کی ظاہری ترتیب</string>
+    <string name="reader_font_size">حرف کا سائز · %1$d</string>
+    <string name="reader_font_family">فونٹ</string>
+    <string name="reader_font_system">سسٹم</string>
+    <string name="reader_font_serif">سیرف</string>
+    <string name="reader_font_nastaliq">نوٹو نستعلیق اردو</string>
+    <string name="reader_line_spacing">سطروں کا فاصلہ · %1$s</string>
+    <string name="reader_theme_light">روشن</string>
+    <string name="reader_theme_sepia">سیپیا</string>
+    <string name="reader_theme_dark">تاریک</string>
+    <string name="reader_brightness">روشنی · %1$d%%</string>
+
+    <!-- Placeholders -->
+    <string name="placeholder_coming_soon">جلد آ رہا ہے</string>
+    <string name="placeholder_coming_soon_desc">%1$s اگلے مرحلے میں دستیاب ہو گا۔</string>
+    <string name="placeholder_stub_title">%1$s · عارضی</string>
+    <string name="placeholder_stub_desc">عارضی: یہ سہولت اس مرحلے میں ابھی شامل نہیں ہے۔</string>
+
+    <!-- Validation & Download Errors -->
+    <string name="err_https_only">صرف HTTPS ذرائع کی اجازت ہے۔</string>
+    <string name="err_file_too_large">کتاب کا حجم 100 میگا بائٹ کی حد سے زیادہ ہے۔</string>
+    <string name="err_file_empty">ڈاؤن لوڈ کی گئی فائل خالی ہے۔</string>
+    <string name="err_invalid_extension">فائل کی قسم %1$s ہونی چاہیے۔</string>
+    <string name="err_invalid_checksum_format">کیٹلاگ کا SHA-256 چیک سم درست نہیں ہے۔</string>
+    <string name="err_checksum_mismatch">فائل کا SHA-256 چیک سم کیٹلاگ سے مطابقت نہیں رکھتا۔</string>
+    <string name="err_invalid_pdf">اس فائل کا PDF ہیڈر درست نہیں ہے۔</string>
+    <string name="err_invalid_epub_mimetype">EPUB کی mimetype فائل موجود نہیں یا غلط ہے۔</string>
+    <string name="err_invalid_cbz_empty">CBZ فائل میں کوئی درست تصویر موجود نہیں۔</string>
+    <string name="err_archive_unsafe_path">آرکائیو میں غیر محفوظ راستہ موجود ہے۔</string>
+    <string name="err_archive_malformed">آرکائیو کی فہرست خراب یا نامکمل ہے۔</string>
+    <string name="err_archive_bomb">آرکائیو حفاظتی حد سے تجاوز کر رہا ہے۔</string>
+    <string name="err_not_downloaded">آف لائن پڑھنے سے پہلے اس کتاب کو ڈاؤن لوڈ کریں۔</string>
+</resources>

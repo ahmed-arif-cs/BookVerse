@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-29T00:00:00Z",
+  "blockedIds": [],
+  "notes": "Add any book id (e.g., 'gutenberg-1234' or 'ia-item-id') to blockedIds to permanently exclude it from every generated catalogue build."
+}
