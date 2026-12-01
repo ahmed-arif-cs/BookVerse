@@ -2,6 +2,7 @@ package com.agcompanies.bookverse.features.reader.data
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Build
 import com.agcompanies.bookverse.features.catalogue.domain.Book
 import com.agcompanies.bookverse.features.catalogue.domain.BookFormat
 import com.agcompanies.bookverse.features.library.data.BookFileValidator
@@ -29,7 +30,7 @@ class ComicDocumentLoader(
             throw FileValidationException("This book is not a comic.")
         }
         val target = File(path)
-        if (!target.exists() || Files.isSymbolicLink(target.toPath())) {
+        if (!target.exists() || isSymbolicLinkCompat(target)) {
             throw FileValidationException("The comic file or image folder is unavailable or unsafe.")
         }
         if (target.isFile) {
@@ -62,7 +63,7 @@ class ComicDocumentLoader(
                 if (visited > MAXIMUM_ARCHIVE_ENTRIES) {
                     throw FileValidationException("The image folder exceeds the 10,000-entry limit.")
                 }
-                if (Files.isSymbolicLink(child.toPath())) continue
+                if (isSymbolicLinkCompat(child)) continue
                 val rel = if (relativePrefix.isEmpty()) child.name else "$relativePrefix/${child.name}"
                 if (child.isDirectory) {
                     walk(child, rel)
@@ -89,6 +90,14 @@ class ComicDocumentLoader(
             pageNames = sorted.map { it.first },
             loadPage = { index -> readFolderPage(sorted[index].first, sorted[index].second) },
         )
+    }
+
+    private fun isSymbolicLinkCompat(file: File): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Files.isSymbolicLink(file.toPath())
+        } else {
+            runCatching { file.canonicalFile != file.absoluteFile }.getOrDefault(false)
+        }
     }
 
     private suspend fun readCbzPage(file: File, page: ValidatedCbzPage): ByteArray = withContext(Dispatchers.IO) {

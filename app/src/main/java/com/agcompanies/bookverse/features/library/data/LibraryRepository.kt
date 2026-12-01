@@ -97,6 +97,40 @@ class LibraryRepository(private val dao: LibraryDao) {
 
     suspend fun getCopyrightReports(): List<CopyrightReportEntity> = dao.getCopyrightReports()
 
+    fun observeWriterDrafts(): Flow<List<WriterDraftEntity>> = dao.observeWriterDrafts()
+
+    suspend fun getWriterDrafts(): List<WriterDraftEntity> = dao.getWriterDrafts()
+
+    suspend fun getWriterDraft(id: Long): WriterDraftEntity? = dao.getWriterDraft(id)
+
+    suspend fun saveWriterDraft(draft: WriterDraftEntity): Long {
+        val now = System.currentTimeMillis()
+        val existing = if (draft.id > 0L) dao.getWriterDraft(draft.id) else null
+        val prepared = draft.copy(
+            createdAtMs = existing?.createdAtMs ?: draft.createdAtMs.takeIf { it > 0L } ?: now,
+            updatedAtMs = now,
+        )
+        return dao.insertWriterDraft(prepared)
+    }
+
+    suspend fun markWriterDraftHandedOff(id: Long) {
+        val now = System.currentTimeMillis()
+        dao.updateWriterDraftStatus(
+            id = id,
+            status = "HANDED_OFF",
+            submittedAtMs = now,
+            updatedAtMs = now,
+        )
+    }
+
+    suspend fun deleteWriterDraft(id: Long) {
+        val existing = dao.getWriterDraft(id)
+        existing?.attachedFilePath?.let { path ->
+            runCatching { java.io.File(path).delete() }
+        }
+        dao.deleteWriterDraft(id)
+    }
+
     suspend fun searchBooks(query: String): List<Book> {
         val trimmed = query.trim()
         val entities = if (trimmed.isEmpty()) {

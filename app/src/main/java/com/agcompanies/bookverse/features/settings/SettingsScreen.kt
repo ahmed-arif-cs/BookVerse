@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
@@ -73,6 +74,7 @@ fun SettingsScreen(
     viewModel: BookVerseViewModel,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenWriterMode: () -> Unit = {},
 ) {
     val languageMode by viewModel.languageMode.collectAsState()
     val reduceEffects by viewModel.reduceEffects.collectAsState()
@@ -254,13 +256,24 @@ fun SettingsScreen(
 
                 item {
                     SettingsRowCard(
+                        icon = Icons.Outlined.EditNote,
+                        title = stringResource(R.string.settings_become_writer_title),
+                        subtitle = stringResource(R.string.settings_become_writer_subtitle),
+                        onClick = onOpenWriterMode,
+                        modifier = Modifier.testTag("settings_become_writer_row"),
+                    )
+                }
+
+                item {
+                    SettingsRowCard(
                         icon = Icons.Outlined.Flag,
                         title = stringResource(R.string.settings_report_copyright_title),
                         subtitle = stringResource(R.string.settings_report_copyright_subtitle),
                         onClick = {
+                            reportableBooks = viewModel.downloadedBooks.value
+                            showReportCopyrightDialog = true
                             scope.launch {
                                 reportableBooks = viewModel.getReportableBooks()
-                                showReportCopyrightDialog = true
                             }
                         },
                         modifier = Modifier.testTag("settings_report_copyright_row"),

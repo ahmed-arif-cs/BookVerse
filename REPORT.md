@@ -194,3 +194,120 @@ Python pipeline unit tests (8/8), live 360-book catalogue build + schema validat
 - `./HUMAN_TODO.md` mein added: Urdu rights-holder written permissions, GitHub Pages enablement + `CATALOGUE_BASE_URL` verification, `COPYRIGHT_REPORT_EMAIL` replacement, new Phase 8 Urdu strings review, aur local git clone se commit/push.
 
 # 9. NEXT PROMPT TO PASTE: Phase 9: Release & Play Store Readiness
+
+# Phase 9: Writer Submission (Zero-Cost, Safe, Legal)
+
+# 1. DONE (with evidence)
+
+- **Design & Legal Docs (`./docs/WRITER_DESIGN.md`, `./docs/MODERATION.md`, `./HUMAN_TODO.md`)**: 3 zero-cost architectures compare kar ke (`GitHub Free`, `Formspree Free` — free plan mein file upload nahi hai, aur `Gmail Free` ~25 MB outgoing cap) **Option A** choose kiya: local Room drafts + client-side file validation + device email handoff (`ACTION_SEND` / `ACTION_SENDTO`) -> moderator CLI `writer_ingest.py` -> `catalogue_builder/curated/` -> GitHub Pages. Bilingual `[DRAFT — Pending legal review]` Writer Agreement aur "What this submission channel cannot do" section add kiya.
+- **Python Moderation Pipeline (`./catalogue_builder/writer_ingest.py`, `fetchers.py`, `build.py`, `curated/english.json`)**: Tamam `curated/*.json` files (`english.json`, `urdu.json`) load karne aur verified writer submissions ko package karne ka pipeline banaya — `inlineText` ko escaped flat XHTML EPUB (`dir="rtl"` for `ur` books) mein convert karta hai aur PDF/EPUB/CBZ magic headers, ZIP traversal, bomb limits, HTTPS URLs, agreement flag, aur SHA-256 checksum verify karta hai. `python3 -m unittest discover -s catalogue_builder/tests -v` mein **10/10 tests pass** (`OK`).
+- **Android Writer Mode (`./app/src/main/java/com/agcompanies/bookverse/features/writer/`, `BookDatabase.kt` v3, `SettingsScreen.kt`, `BookVerseShell.kt`, `MainActivity.kt`)**:
+  - Room `version = 3` (`writer_drafts` table + lossless `MIGRATION_2_3`) aur `LibraryRepository` CRUD + file cleanup add kiya.
+  - Zero-permission SAF picker (`ActivityResultContracts.OpenDocument`), client-side validation (`BookFileValidator` + 18 MiB email attachment cap), `FileProvider` (`res/xml/file_paths.xml`, `AndroidManifest.xml`), `WriterIntroScreen`, aur `WriterSubmissionScreen` (draft save/edit/delete, inline validation errors, DRAFT agreement checkbox, aur `ACTION_SEND` / `mailto:` handoff) implement kiya.
+  - `MainActivity.kt` mein localized `LocalContext` ke saath `LocalActivityResultRegistryOwner` provide kiya taake language switch ke baad bhi file picker crash na ho.
+  - 59 bilingual English/Urdu strings add kiye (`res/values/strings.xml`, `res/values-ur/strings.xml`).
+- **Tests & Build Verification**: `WriterSubmissionTest.kt` (5 tests) ke saath `gradle :app:testDebugUnitTest --console=plain` mein **27/27 tests pass** (8 suites, 0 failures) aur `compile_applet` (`Build succeeded - the applet is compiled`) pass hua.
+
+# 2. NOT DONE
+
+- `[DRAFT]` Writer Agreement (English + Urdu) ka legal/human review aur approval abhi baaqi hai (`HUMAN_TODO.md`).
+- `CatalogueConfig.WRITER_SUBMISSION_EMAIL` placeholder ko real monitored email inbox se replace karna baaqi hai (`HUMAN_TODO.md`).
+- Git commit aur GitHub push (`Phase 9: Writer Submission`) is container mein nahi chal saka kyunke `.git` directory maujood nahi hai (`HUMAN_TODO.md`).
+- Curated writer JSONs ko live GitHub Pages catalogue par publish karna.
+
+# 3. NOT VERIFIED
+
+- Physical Android device ya streaming emulator par `OpenDocument` picker UI, external email app (`FileProvider` URI attach) handoff, aur Urdu `Noto Nastaliq Urdu` layout rendering.
+- Native Urdu speaker review of new Phase 9 `writer_*` strings.
+
+# 4. PROBLEMS / RISKS
+
+- Agar `WRITER_SUBMISSION_EMAIL` placeholder (`submissions-placeholder@bookverse.example`) replace kiye baghair release kiya gaya to real emails deliver nahi honge.
+- Email-based submission channel automatic delivery tracking ya >18 MiB attachments support nahi karta (screen aur `WRITER_DESIGN.md` mein clearly documented).
+
+# 5. FILES CHANGED
+
+- `docs/WRITER_DESIGN.md`, `docs/MODERATION.md`, `HUMAN_TODO.md`, `BOOKVERSE_PROGRESS.md`, `REPORT.md`
+- `catalogue_builder/curated/english.json`, `catalogue_builder/writer_ingest.py`, `catalogue_builder/fetchers.py`, `catalogue_builder/build.py`, `catalogue_builder/tests/test_catalogue_builder.py`
+- `app/src/main/AndroidManifest.xml`, `app/src/main/res/xml/file_paths.xml`, `app/src/main/res/values/strings.xml`, `app/src/main/res/values-ur/strings.xml`
+- `app/src/main/java/com/agcompanies/bookverse/`: `MainActivity.kt`, `app/AppContainer.kt`, `app/BookVerseShell.kt`, `app/BookVerseViewModel.kt`, `app/Routes.kt`, `features/catalogue/data/CatalogueConfig.kt`, `features/library/data/BookDatabase.kt`, `features/library/data/LibraryRepository.kt`, `features/settings/SettingsScreen.kt`, `features/writer/WriterModels.kt`, `features/writer/WriterSubmissionIntent.kt`, `features/writer/WriterIntroScreen.kt`, `features/writer/WriterSubmissionScreen.kt`
+- `app/src/test/java/com/agcompanies/bookverse/WriterSubmissionTest.kt`
+
+# 6. REAL TEST AND ANALYZE OUTPUT
+
+- `python3 -m unittest discover -s catalogue_builder/tests -v` -> `Ran 10 tests in 0.031s OK` (exit code 0).
+- `gradle :app:testDebugUnitTest --console=plain` -> `BUILD SUCCESSFUL in 39s` (`TOTAL: tests=27 failures=0 errors=0 skipped=0` across `AccessibilityContrastTest`, `BookAndValidationTest`, `BookVerseUiAccessibilityTest`, `LibraryAndDownloadTest`, `LocalizationCompletenessTest`, `ReaderAndComicLoaderTest`, `RemoteCatalogueAndCopyrightTest`, `WriterSubmissionTest`).
+- `compile_applet` -> `Build succeeded - the applet is compiled`.
+
+# 7. GATE RESULT: PASSED
+
+Python pipeline unit tests (10/10), Android debug compilation (`compile_applet`), aur full Android/Robolectric test suite (27/27) sab real runs mein pass huay. Pending human/legal/email/git/device items upar NOT DONE aur NOT VERIFIED mein clearly listed hain.
+
+# 8. HUMAN_TODO items added (if any)
+
+- Lawyer/human review & sign-off on DRAFT English & Urdu Writer Agreement (`docs/WRITER_DESIGN.md` & `writer_agreement_body`).
+- Replace `WRITER_SUBMISSION_EMAIL` placeholder in `CatalogueConfig.kt` with monitored inbox.
+- Native Urdu review of `writer_*` strings in `app/src/main/res/values-ur/strings.xml`.
+- Local git clone se Phase 9 changes commit/push karna.
+
+# 9. NEXT PROMPT TO PASTE: Phase 10: Play Store Readiness & Final Release Audit
+
+## Phase 9 Lint & Final Verification Update (2026-12-01)
+- `ComicDocumentLoader.kt` mein API 24–25 compatibility (`isSymbolicLinkCompat`) aur `SettingsScreen.kt` mein `modifier` parameter order fix karne ke baad:
+  - `lint_applet` (`:app:lintDebug` / `:app:lint`) -> `Linting completed successfully` (`BUILD SUCCESSFUL in 58s`, `0` errors)
+  - `compile_applet` -> `Build succeeded - the applet is compiled`
+  - `gradle :app:testDebugUnitTest --console=plain` -> `BUILD SUCCESSFUL in 43s` (`27/27` tests passed)
+  - `python3 -m unittest discover -s catalogue_builder/tests -v` -> `Ran 10 tests in 0.019s OK`
+
+# Phase 10: Final Testing + Security Review + Release Preparation
+
+# 1. DONE (with evidence)
+
+- **Full Audit & Security Review (`BOOKVERSE_PROGRESS.md`)**: Phases 1–9 ki tamam `DONE` items re-verify kar ke audit table aur 10-point Security Checklist add kiya. Release merged manifest (`app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml`) sirf `INTERNET` permission, `usesCleartextTraffic="false"`, `allowBackup="false"`, aur scoped `FileProvider` (`exported="false"`) dikhata hai; `EpubDocumentLoader.kt` XXE-hardened aur WebView/JS-free hai; secret scan mein koi secret/key nahi mila.
+- **R8 Minification, Backup Hardening, Splash & Versioning (`app/build.gradle.kts`, `app/proguard-rules.pro`, `AndroidManifest.xml`, `themes.xml`, `launch_background.xml`)**: `versionCode = 1`, `versionName = "1.0.0"` (`1.0.0+1`) verified hai; `release` buildType mein `isMinifyEnabled = true`, `isShrinkResources = true` enable kar ke (`debugConfig` system constraint preserve rakhte hue) `app-release.apk` (`3,321,720 bytes` / `3.17 MiB`) aur `app-release.aab` (`6,144,816 bytes` / `5.86 MiB`) build aur verify kiye; Mint `#F6FDFA` splash screen add kiya (placeholder branding label ke saath kyunke `assets/branding/BookVerse_Mint_Emblem.png` abhi absent hai).
+- **Local Upload Keystore (`bookverse-upload.keystore`, `key.properties`)**: `keytool` se strong random passwords ke saath upload keystore aur `key.properties` (`chmod 0600`) generate kiye (dono `.gitignore` lines 40 & 43 se covered hain; passwords kahin print nahi kiye).
+- **Play Store Drafts, Manual QA & Changelog (`docs/PLAY_STORE.md`, `docs/MANUAL_TEST.md`, `CHANGELOG.md`)**: `[DRAFT]` store descriptions, verified Data Safety notes, draft privacy policy, content rating notes, takedown flow, 11-item physical device QA checklist, aur `1.0.0+1` changelog add kiye.
+- **Tests & Coverage**: `python3 -m unittest discover -s catalogue_builder/tests -v` (`10/10 OK`), `lint_applet` (`Linting completed successfully`), `compile_applet` (`Build succeeded`), aur `gradle :app:testDebugUnitTest :app:createDebugUnitTestCoverageReport` (**27/27 tests passed across 8 suites**, JaCoCo real output: `LINE 8.68%` / `INSTRUCTION 6.58%`) sab pass huay.
+
+# 2. NOT DONE
+
+- Official `assets/branding/BookVerse_Mint_Emblem.png` abhi missing hai; launcher/splash aur drawer placeholder par hain.
+- `app/build.gradle.kts` `release` signing ko `key.properties` par switch karna (system constraint ne `signingConfigs`/`debugConfig` edit mana kiya hai -> Play upload se pehle local clone mein wire karna zaroori hai).
+- `CatalogueConfig.kt` placeholder emails (`copyright-placeholder@...`, `submissions-placeholder@...`) aur live GitHub Pages sync + `docs/PLAY_STORE.md` / `docs/WRITER_DESIGN.md` `[DRAFT]` legal review.
+- Git commit/push aur `v1.0.0` tag (`.git` container mein maujood nahi, aur blockers open hone ki wajah se tag nahi lagaya).
+
+# 3. NOT VERIFIED
+
+- `git status`, `git check-ignore`, aur git history secret scan (`.git` absent in container).
+- Physical device/emulator QA (`docs/MANUAL_TEST.md`), live Google Play Console Data Safety/IARC exact pages, aur offline dependency CVE check.
+
+# 4. PROBLEMS / RISKS
+
+- **RELEASE READINESS: NOT READY**: Official logo missing hone, `debugConfig`-signed release build (Play Store accept nahi karega jab tak `key.properties` wire na ho), placeholder emails/URLs, pending legal/Play review, aur untested real device/Urdu review ki wajah se app abhi release-ready nahi hai.
+
+# 5. FILES CHANGED
+
+- `app/build.gradle.kts`, `app/proguard-rules.pro`, `app/src/main/AndroidManifest.xml`, `app/src/main/res/drawable/launch_background.xml`, `app/src/main/res/values/themes.xml`
+- `docs/PLAY_STORE.md`, `docs/MANUAL_TEST.md`, `CHANGELOG.md`, `BOOKVERSE_PROGRESS.md`, `HUMAN_TODO.md`, `REPORT.md`
+- Local untracked/ignored signing artifacts: `bookverse-upload.keystore`, `key.properties` (never commit).
+
+# 6. REAL TEST AND ANALYZE OUTPUT
+
+- `python3 -m unittest discover -s catalogue_builder/tests -v` -> `Ran 10 tests in 0.013s OK` (exit `0`).
+- `lint_applet` -> `Linting completed successfully` (`BUILD SUCCESSFUL in 1m 15s`, `0` errors).
+- `gradle :app:testDebugUnitTest :app:createDebugUnitTestCoverageReport --console=plain` -> `BUILD SUCCESSFUL in 52s` (**27/27 passed across 8 suites**; JaCoCo `LINE: 708/8156 (8.68%)`, `INSTRUCTION: 4126/62709 (6.58%)`, `BRANCH: 291/2418 (12.03%)`, `CLASS: 34/256 (13.28%)`).
+- `gradle :app:assembleRelease :app:bundleRelease --console=plain` -> `BUILD SUCCESSFUL in 4m 28s`; `app-release.apk` = `3,321,720 bytes` (`3.17 MiB`), `app-release.aab` = `6,144,816 bytes` (`5.86 MiB`).
+- `compile_applet` -> `Build succeeded - the applet is compiled`.
+
+# 7. GATE RESULT: PASSED (Technical Phase Gate) / RELEASE READINESS: NOT READY
+
+Technical checks (audit, security review, R8 release APK & AAB build, lint, 27/27 Android tests + coverage, 10/10 Python tests, Play drafts, QA checklist, local upload keystore generation) pass huay; Play Store launch ke liye verdict **NOT READY** hai (`BOOKVERSE_PROGRESS.md` mein blockers listed hain).
+
+# 8. HUMAN_TODO items added (if any)
+
+- `bookverse-upload.keystore` aur `key.properties` ko backup karna, local clone mein `signingConfigs` wire karna, aur Play App Signing enroll karna.
+- `docs/PLAY_STORE.md` aur official Play Support URLs ko human/lawyer se review karwana.
+- `assets/branding/BookVerse_Mint_Emblem.png` rakh kar placeholder branding replace karna.
+- `docs/MANUAL_TEST.md` real device par chalana, `git check-ignore` & history scan check karna, push karna, aur blockers clear hone ke baad `v1.0.0` tag karna.
+
+# 9. NEXT PROMPT TO PASTE: Clear HUMAN_TODO.md blockers locally, re-verify signed release & docs/MANUAL_TEST.md on device, then tag v1.0.0

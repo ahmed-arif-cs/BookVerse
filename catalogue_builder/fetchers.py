@@ -124,7 +124,7 @@ def fetch_internet_archive_comics(
 
 
 def load_curated_urdu(path: Path) -> list[dict[str, Any]]:
-    """Load verified curated Urdu books from `catalogue_builder/curated/urdu.json`."""
+    """Load verified curated books from a single curated JSON file."""
     if not path.exists():
         return []
     payload = json.loads(path.read_text(encoding="utf-8"))
@@ -132,5 +132,15 @@ def load_curated_urdu(path: Path) -> list[dict[str, Any]]:
     if raw_books is None:
         return []
     if not isinstance(raw_books, list):
-        raise ValueError(f"Curated Urdu JSON 'books' must be a list: {path}")
+        raise ValueError(f"Curated JSON 'books' must be a list: {path}")
     return [dict(item) for item in raw_books]
+
+
+def load_curated_books(curated_dir: Path) -> list[dict[str, Any]]:
+    """Load all verified curated JSON files (`english.json`, `urdu.json`, etc.) under `curated_dir`."""
+    if not curated_dir.exists() or not curated_dir.is_dir():
+        return []
+    books: list[dict[str, Any]] = []
+    for json_path in sorted(curated_dir.glob("*.json")):
+        books.extend(load_curated_urdu(json_path))
+    return books

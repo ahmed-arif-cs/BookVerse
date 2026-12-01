@@ -6,10 +6,16 @@ import gzip
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 from catalogue_builder.build import apply_blocklist, build_catalogue
-from catalogue_builder.fetchers import fetch_gutendex_books, fetch_internet_archive_comics, load_curated_urdu
+from catalogue_builder.fetchers import (
+    fetch_gutendex_books,
+    fetch_internet_archive_comics,
+    load_curated_books,
+    load_curated_urdu,
+)
 from catalogue_builder.http_client import HttpClientError, PoliteHttpClient, ensure_https_url
 from catalogue_builder.license_filter import (
     MAX_BOOK_FILE_BYTES,
@@ -18,6 +24,7 @@ from catalogue_builder.license_filter import (
     filter_internet_archive_item,
 )
 from catalogue_builder.validator import validate_catalogue_data, validate_catalogue_file
+from catalogue_builder.writer_ingest import WriterIngestError, ingest_submission
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema" / "catalogue.schema.json"
 
@@ -329,6 +336,121 @@ class ValidatorAndBuilderTest(unittest.TestCase):
             ensure_https_url("http://gutendex.com/books/")
         with self.assertRaises(HttpClientError):
             ensure_https_url("file:///etc/passwd")
+
+
+class WriterIngestTest(unittest.TestCase):
+    def test_inline_urdu_submission_generates_rtl_epub_and_flows_into_build(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            curated_dir = tmp / "curated"
+            epub_out = tmp / "generated" / "subah.epub"
+            submission = {
+                "title": "Subah Ki Roshni",
+                "authorName": "Amina Noor",
+                "language": "ur",
+                "category": "Poetry",
+                "description": "Original Urdu nazm.",
+                "licenseChoice": "CC BY 4.0",
+                "agreementAccepted": True,
+                "inlineText": "صبح کی روشنی\n\n<script>alert(1)</script> نیا دن۔",
+                "fileUrl": "https://ahmed-arif-cs.github.io/BookVerse/writers/subah.epub",
+            }
+            entry = ingest_submission(
+                submission=submission,
+                curated_dir=curated_dir,
+                generated_epub_path=epub_out,
+                schema_path=SCHEMA_PATH,
+                added_at_iso="2026-11-30T00:00:00Z",
+            )
+            self.assertEqual("ur", entry["language"])
+            self.assertEqual("epub", entry["format"])
+            self.assertTrue(entry["id"].startswith("writer-subah-ki-roshni-"))
+            self.assertEqual(64, len(entry["checksum"]))
+            self.assertIn("Creative Commons Attribution 4.0", entry["license"])
+            self.assertIn("Verified writer submission", entry["permissionStatus"])
+            self.assertTrue((curated_dir / "urdu.json").exists())
+
+            with zipfile.ZipFile(epub_out, "r") as zf:
+                names = zf.namelist()
+                self.assertEqual("mimetype", names[0])
+                chapter = zf.read("OEBPS/chapter1.xhtml").decode("utf-8")
+                self.assertIn('dir="rtl"', chapter)
+                self.assertNotIn("<script>", chapter)
+                self.assertIn("&lt;script&gt;", chapter)
+
+            # Verify curated entry flows cleanly into build_catalogue -> catalogue.json
+            out_json = tmp / "catalogue.json"
+            report = build_catalogue(
+                output_path=out_json,
+                client=StubHttpClient({}),
+                gutendex_target=0,
+                ia_comics_target=0,
+                curated_dir=curated_dir,
+                blocklist_path=tmp / "missing_blocklist.json",
+                schema_path=SCHEMA_PATH,
+            )
+            self.assertEqual(1, report["counts"]["total"])
+            self.assertEqual(1, report["counts"]["byLanguage"]["ur"])
+            self.assertEqual(1, len(load_curated_books(curated_dir)))
+
+    def test_pdf_ingest_and_rejects_bad_archives_http_and_missing_agreement(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            curated_dir = tmp / "curated"
+            pdf_file = tmp / "story.pdf"
+            pdf_file.write_bytes(b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n")
+
+            en_submission = {
+                "title": "Short Lantern Story",
+                "authorName": "Tariq Ali",
+                "language": "en",
+                "category": "Stories",
+                "description": "Original PDF story.",
+                "licenseChoice": "CC0 1.0",
+                "agreementAccepted": True,
+                "fileUrl": "https://example.org/writers/story.pdf",
+            }
+            entry = ingest_submission(
+                submission=en_submission,
+                curated_dir=curated_dir,
+                input_file=pdf_file,
+                schema_path=SCHEMA_PATH,
+            )
+            self.assertEqual("pdf", entry["format"])
+            self.assertTrue((curated_dir / "english.json").exists())
+
+            # Missing agreement rejected
+            with self.assertRaises(WriterIngestError):
+                ingest_submission(
+                    submission=dict(en_submission, agreementAccepted=False),
+                    curated_dir=curated_dir,
+                    input_file=pdf_file,
+                    schema_path=SCHEMA_PATH,
+                )
+
+            # Non-HTTPS rejected
+            with self.assertRaises(WriterIngestError):
+                ingest_submission(
+                    submission=dict(en_submission, fileUrl="http://example.org/story.pdf"),
+                    curated_dir=curated_dir,
+                    input_file=pdf_file,
+                    schema_path=SCHEMA_PATH,
+                )
+
+            # Path traversal EPUB rejected
+            evil_epub = tmp / "evil.epub"
+            with zipfile.ZipFile(evil_epub, "w") as zf:
+                mi = zipfile.ZipInfo("mimetype")
+                mi.compress_type = zipfile.ZIP_STORED
+                zf.writestr(mi, b"application/epub+zip")
+                zf.writestr("../escape.txt", b"bad")
+            with self.assertRaises(WriterIngestError):
+                ingest_submission(
+                    submission=dict(en_submission, format="epub"),
+                    curated_dir=curated_dir,
+                    input_file=evil_epub,
+                    schema_path=SCHEMA_PATH,
+                )
 
 
 if __name__ == "__main__":

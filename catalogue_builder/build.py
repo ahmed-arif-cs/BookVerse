@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .fetchers import fetch_gutendex_books, fetch_internet_archive_comics, load_curated_urdu
+from .fetchers import fetch_gutendex_books, fetch_internet_archive_comics, load_curated_books, load_curated_urdu
 from .http_client import HttpClientError, PoliteHttpClient
 from .license_filter import RejectionRecord
 from .validator import load_blocklist_ids, validate_catalogue_file
@@ -18,7 +18,8 @@ from .validator import load_blocklist_ids, validate_catalogue_file
 PACKAGE_DIR = Path(__file__).resolve().parent
 DEFAULT_SCHEMA = PACKAGE_DIR / "schema" / "catalogue.schema.json"
 DEFAULT_BLOCKLIST = PACKAGE_DIR / "blocklist.json"
-DEFAULT_URDU = PACKAGE_DIR / "curated" / "urdu.json"
+DEFAULT_CURATED_DIR = PACKAGE_DIR / "curated"
+DEFAULT_URDU = DEFAULT_CURATED_DIR / "urdu.json"
 
 
 def apply_blocklist(
@@ -61,6 +62,7 @@ def build_catalogue(
     gutendex_target: int = 3000,
     ia_comics_target: int = 40,
     curated_urdu_path: Path = DEFAULT_URDU,
+    curated_dir: Path | None = None,
     blocklist_path: Path = DEFAULT_BLOCKLIST,
     schema_path: Path = DEFAULT_SCHEMA,
     compute_checksums: bool = False,
@@ -103,8 +105,12 @@ def build_catalogue(
                 raise RuntimeError(msg) from err
             source_errors.append(msg)
 
-    urdu_books = load_curated_urdu(curated_urdu_path)
-    all_books.extend(urdu_books)
+    if curated_dir is not None:
+        all_books.extend(load_curated_books(curated_dir))
+    elif curated_urdu_path != DEFAULT_URDU:
+        all_books.extend(load_curated_urdu(curated_urdu_path))
+    else:
+        all_books.extend(load_curated_books(DEFAULT_CURATED_DIR))
 
     blocked_ids = load_blocklist_ids(blocklist_path)
     filtered_books, block_rejections = apply_blocklist(all_books, blocked_ids)

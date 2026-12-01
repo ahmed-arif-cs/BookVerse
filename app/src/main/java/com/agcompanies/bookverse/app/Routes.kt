@@ -24,4 +24,10 @@ sealed interface BookVerseRoute {
 
     @Serializable
     data class Placeholder(val titleKey: String, val isStub: Boolean = false) : BookVerseRoute
+
+    @Serializable
+    data object WriterIntro : BookVerseRoute
+
+    @Serializable
+    data class WriterSubmission(val draftId: Long? = null) : BookVerseRoute
 }

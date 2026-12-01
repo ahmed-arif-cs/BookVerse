@@ -13,6 +13,7 @@ import com.agcompanies.bookverse.features.library.data.LibraryRepository
 import com.agcompanies.bookverse.features.reader.application.ReaderPreferencesStore
 import com.agcompanies.bookverse.features.reader.data.ComicDocumentLoader
 import com.agcompanies.bookverse.features.reader.data.EpubDocumentLoader
+import com.agcompanies.bookverse.features.writer.WriterDraftValidator
 import java.io.File
 
 open class AppContainer(
@@ -29,7 +30,7 @@ open class AppContainer(
                 .build()
         } else {
             Room.databaseBuilder(appContext, BookDatabase::class.java, "bookverse.db")
-                .addMigrations(BookDatabase.MIGRATION_1_2)
+                .addMigrations(BookDatabase.MIGRATION_1_2, BookDatabase.MIGRATION_2_3)
                 .build()
         }
     }
@@ -72,5 +73,16 @@ open class AppContainer(
 
     val performanceMonitor: DevicePerformanceMonitor by lazy {
         DevicePerformanceMonitor(appContext)
+    }
+
+    val writerDraftsDir: File by lazy {
+        File(appContext.filesDir, "writer_drafts")
+    }
+
+    val writerDraftValidator: WriterDraftValidator by lazy {
+        WriterDraftValidator(
+            fileValidator = fileValidator,
+            storageDirectory = writerDraftsDir,
+        )
     }
 }

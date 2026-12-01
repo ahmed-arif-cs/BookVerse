@@ -12,4 +12,9 @@ object CatalogueConfig {
      * PLACEHOLDER: Replace with your monitored copyright / takedown contact email.
      */
     const val COPYRIGHT_REPORT_EMAIL: String = "copyright-placeholder@bookverse.example"
+
+    /**
+     * PLACEHOLDER: Replace with your monitored writer submission review inbox email.
+     */
+    const val WRITER_SUBMISSION_EMAIL: String = "submissions-placeholder@bookverse.example"
 }

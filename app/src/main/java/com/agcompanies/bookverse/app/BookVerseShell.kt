@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.DownloadDone
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FolderCopy
@@ -101,6 +102,8 @@ import com.agcompanies.bookverse.features.home.HomeScreen
 import com.agcompanies.bookverse.features.library.LibraryScreen
 import com.agcompanies.bookverse.features.reader.ReaderScreen
 import com.agcompanies.bookverse.features.settings.SettingsScreen
+import com.agcompanies.bookverse.features.writer.WriterIntroScreen
+import com.agcompanies.bookverse.features.writer.WriterSubmissionScreen
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -139,6 +142,8 @@ fun BookVerseShell(
             is BookVerseRoute.BookDetails -> navController.navigate(route, options)
             is BookVerseRoute.Reader -> navController.navigate(route, options)
             is BookVerseRoute.Placeholder -> navController.navigate(route, options)
+            BookVerseRoute.WriterIntro -> navController.navigate(BookVerseRoute.WriterIntro, options)
+            is BookVerseRoute.WriterSubmission -> navController.navigate(route, options)
         }
     }
 
@@ -159,6 +164,8 @@ fun BookVerseShell(
                         is BookVerseRoute.Placeholder -> navController.navigate(target)
                         is BookVerseRoute.BookDetails -> navController.navigate(target)
                         is BookVerseRoute.Reader -> navController.navigate(target)
+                        BookVerseRoute.WriterIntro -> navController.navigate(BookVerseRoute.WriterIntro)
+                        is BookVerseRoute.WriterSubmission -> navController.navigate(target)
                     }
                 },
             )
@@ -337,6 +344,7 @@ private fun BookVerseNavHost(
             SettingsScreen(
                 viewModel = viewModel,
                 onOpenAbout = { navController.navigate(BookVerseRoute.Placeholder("about", isStub = false)) },
+                onOpenWriterMode = { navController.navigate(BookVerseRoute.WriterIntro) },
             )
         }
         composable<BookVerseRoute.BookDetails> { entry ->
@@ -362,6 +370,23 @@ private fun BookVerseNavHost(
             PlaceholderScreen(
                 titleKey = route.titleKey,
                 isStub = route.isStub,
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable<BookVerseRoute.WriterIntro> {
+            WriterIntroScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onOpenForm = { draftId ->
+                    navController.navigate(BookVerseRoute.WriterSubmission(draftId = draftId))
+                },
+            )
+        }
+        composable<BookVerseRoute.WriterSubmission> { entry ->
+            val route = entry.toRoute<BookVerseRoute.WriterSubmission>()
+            WriterSubmissionScreen(
+                initialDraftId = route.draftId,
+                viewModel = viewModel,
                 onBack = { navController.popBackStack() },
             )
         }
@@ -658,6 +683,15 @@ private fun BookVerseDrawerContent(
                 colors = drawerItemColors,
                 tag = "drawer_achievements",
                 onClick = { onSelectDestination(BookVerseRoute.Placeholder("achievements", isStub = false)) },
+            )
+            DrawerEntry(
+                label = stringResource(R.string.drawer_become_writer),
+                icon = Icons.Outlined.EditNote,
+                selected = destination?.hasRoute<BookVerseRoute.WriterIntro>() == true ||
+                    destination?.hasRoute<BookVerseRoute.WriterSubmission>() == true,
+                colors = drawerItemColors,
+                tag = "drawer_become_writer",
+                onClick = { onSelectDestination(BookVerseRoute.WriterIntro) },
             )
 
             HorizontalDivider(color = AppColors.Border, modifier = Modifier.padding(vertical = AppSpacing.Small))

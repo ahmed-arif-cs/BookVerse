@@ -127,6 +127,29 @@ data class CopyrightReportEntity(
     val createdAtMs: Long,
 )
 
+@Entity(tableName = "writer_drafts")
+data class WriterDraftEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    val title: String,
+    val authorName: String,
+    val language: String,
+    val category: String,
+    val description: String,
+    val submissionMode: String,
+    val inlineText: String,
+    val attachedFileName: String? = null,
+    val attachedFilePath: String? = null,
+    val attachedFormat: String? = null,
+    val attachedSizeBytes: Long = 0L,
+    val attachedChecksum: String? = null,
+    val licenseChoice: String,
+    val agreementAccepted: Boolean = false,
+    val status: String,
+    val createdAtMs: Long,
+    val updatedAtMs: Long,
+    val submittedAtMs: Long? = null,
+)
+
 @Dao
 interface LibraryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -169,6 +192,31 @@ interface LibraryDao {
 
     @Query("SELECT * FROM copyright_reports ORDER BY createdAtMs DESC")
     suspend fun getCopyrightReports(): List<CopyrightReportEntity>
+
+    @Query("SELECT * FROM writer_drafts ORDER BY updatedAtMs DESC")
+    fun observeWriterDrafts(): Flow<List<WriterDraftEntity>>
+
+    @Query("SELECT * FROM writer_drafts ORDER BY updatedAtMs DESC")
+    suspend fun getWriterDrafts(): List<WriterDraftEntity>
+
+    @Query("SELECT * FROM writer_drafts WHERE id = :id LIMIT 1")
+    suspend fun getWriterDraft(id: Long): WriterDraftEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertWriterDraft(draft: WriterDraftEntity): Long
+
+    @Query("DELETE FROM writer_drafts WHERE id = :id")
+    suspend fun deleteWriterDraft(id: Long)
+
+    @Query(
+        "UPDATE writer_drafts SET status = :status, submittedAtMs = :submittedAtMs, updatedAtMs = :updatedAtMs WHERE id = :id",
+    )
+    suspend fun updateWriterDraftStatus(
+        id: Long,
+        status: String,
+        submittedAtMs: Long?,
+        updatedAtMs: Long,
+    )
 
     @Query(
         "SELECT books.* FROM books " +
@@ -314,8 +362,9 @@ interface LibraryDao {
         CatalogueBookEntity::class,
         CatalogueSyncEntity::class,
         CopyrightReportEntity::class,
+        WriterDraftEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class BookDatabase : RoomDatabase() {
@@ -343,6 +392,24 @@ abstract class BookDatabase : RoomDatabase() {
                         "`bookId` TEXT NOT NULL, `bookTitle` TEXT NOT NULL, " +
                         "`source` TEXT NOT NULL, `reason` TEXT NOT NULL, " +
                         "`createdAtMs` INTEGER NOT NULL)",
+                )
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `writer_drafts` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`title` TEXT NOT NULL, `authorName` TEXT NOT NULL, " +
+                        "`language` TEXT NOT NULL, `category` TEXT NOT NULL, " +
+                        "`description` TEXT NOT NULL, `submissionMode` TEXT NOT NULL, " +
+                        "`inlineText` TEXT NOT NULL, `attachedFileName` TEXT, " +
+                        "`attachedFilePath` TEXT, `attachedFormat` TEXT, " +
+                        "`attachedSizeBytes` INTEGER NOT NULL, `attachedChecksum` TEXT, " +
+                        "`licenseChoice` TEXT NOT NULL, `agreementAccepted` INTEGER NOT NULL, " +
+                        "`status` TEXT NOT NULL, `createdAtMs` INTEGER NOT NULL, " +
+                        "`updatedAtMs` INTEGER NOT NULL, `submittedAtMs` INTEGER)",
                 )
             }
         }

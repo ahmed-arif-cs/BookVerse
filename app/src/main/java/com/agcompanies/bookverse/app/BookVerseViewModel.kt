@@ -15,6 +15,7 @@ import com.agcompanies.bookverse.features.library.data.DownloadEntity
 import com.agcompanies.bookverse.features.library.data.DownloadStatus
 import com.agcompanies.bookverse.features.library.data.FileValidationException
 import com.agcompanies.bookverse.features.library.data.ReadingListEntity
+import com.agcompanies.bookverse.features.library.data.WriterDraftEntity
 import com.agcompanies.bookverse.features.reader.application.ReaderColorTheme
 import com.agcompanies.bookverse.features.reader.application.ReaderFontFamily
 import com.agcompanies.bookverse.features.reader.application.ReaderPreferences
@@ -23,7 +24,10 @@ import com.agcompanies.bookverse.features.reader.domain.ReaderBookmark
 import com.agcompanies.bookverse.features.reader.domain.ReaderChapter
 import com.agcompanies.bookverse.features.reader.domain.ReaderDocument
 import com.agcompanies.bookverse.features.reader.domain.ReaderPosition
+import com.agcompanies.bookverse.features.writer.ValidatedWriterAttachment
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -112,8 +116,16 @@ class BookVerseViewModel(private val container: AppContainer) : ViewModel() {
         .observeDownloadedSize()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
 
+    private val _writerDrafts = MutableStateFlow<List<WriterDraftEntity>>(emptyList())
+    val writerDrafts: StateFlow<List<WriterDraftEntity>> = _writerDrafts.asStateFlow()
+
     init {
         loadHomeCatalogue()
+        viewModelScope.launch {
+            container.libraryRepository.observeWriterDrafts().collect { list ->
+                _writerDrafts.value = list
+            }
+        }
         viewModelScope.launch {
             _rawQuery
                 .debounce(300)
@@ -257,6 +269,32 @@ class BookVerseViewModel(private val container: AppContainer) : ViewModel() {
             source = source,
             reason = reason,
         )
+    }
+
+    suspend fun getWriterDraft(id: Long): WriterDraftEntity? =
+        container.libraryRepository.getWriterDraft(id)
+
+    suspend fun saveWriterDraft(draft: WriterDraftEntity): Long {
+        val id = container.libraryRepository.saveWriterDraft(draft)
+        _writerDrafts.value = container.libraryRepository.getWriterDrafts()
+        return id
+    }
+
+    suspend fun markWriterDraftHandedOff(id: Long) {
+        container.libraryRepository.markWriterDraftHandedOff(id)
+        _writerDrafts.value = container.libraryRepository.getWriterDrafts()
+    }
+
+    suspend fun deleteWriterDraft(id: Long) {
+        container.libraryRepository.deleteWriterDraft(id)
+        _writerDrafts.value = container.libraryRepository.getWriterDrafts()
+    }
+
+    suspend fun importWriterAttachment(
+        context: android.content.Context,
+        uri: android.net.Uri,
+    ): ValidatedWriterAttachment = withContext(Dispatchers.IO) {
+        container.writerDraftValidator.importFromUri(context, uri)
     }
 
     fun observeDownload(bookId: String): Flow<DownloadEntity?> =
