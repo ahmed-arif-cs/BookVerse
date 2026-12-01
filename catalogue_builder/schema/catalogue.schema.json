@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bookverse.agcompanies.com/schemas/catalogue.schema.json",
+  "title": "BookVerse Unified Catalogue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "generatedAt", "books"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "minLength": 10
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "books": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/book"
+      }
+    }
+  },
+  "$defs": {
+    "book": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "title",
+        "authors",
+        "language",
+        "category",
+        "description",
+        "format",
+        "fileUrl",
+        "fileSizeBytes",
+        "checksum",
+        "source",
+        "license",
+        "attribution",
+        "permissionStatus",
+        "addedAtIso"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "ur"]
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coverUrl": {
+          "type": ["string", "null"]
+        },
+        "format": {
+          "type": "string",
+          "enum": ["epub", "pdf", "cbz"]
+        },
+        "fileUrl": {
+          "type": "string",
+          "pattern": "^https://.+"
+        },
+        "fileSizeBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 104857600
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^([a-fA-F0-9]{64}|unavailable)$"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "permissionStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "addedAtIso": {
+          "type": "string",
+          "minLength": 10
+        },
+        "downloadCount": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

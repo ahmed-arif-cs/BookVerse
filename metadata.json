@@ -1,0 +1,8 @@
+{
+  "name": "BookVerse",
+  "description": "Offline-first English and Urdu reading app with EPUB, PDF, and CBZ support, Mint & Glass design, and accessibility polish.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

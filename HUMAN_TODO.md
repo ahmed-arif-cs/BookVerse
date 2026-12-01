@@ -1,0 +1,22 @@
+# Human TODO
+
+- [ ] Copy `BookVerse_Mint_Emblem.png` into `assets/branding/` before the logo is shown in a later phase or release.
+- [ ] Review all Urdu translations in `app/src/main/res/values-ur/strings.xml` with a native Urdu reader — especially technical/UI phrases such as `عارضی` (stub/placeholder), `ڈیبگ حالت` (debug state), `بصری اثرات` (visual effects), `اسٹوریج` (storage), `کیٹلاگ` vs `کتب خانہ` (catalogue/library), `اجازت نامہ اور حوالہ` (license and attribution), the untranslated `STUB` badge, and validation error messages.
+- [ ] Visually test the app on a physical Android device or emulator to verify `Noto Nastaliq Urdu` font shaping/line-spacing, RTL drawer and reader page-turning gestures, Mint + Glass card contrast, and low-RAM/slow-frame `Reduce effects` prompt behavior.
+- [ ] Request written permission from Urdu rights holders / institutions (Rekhta, The Urdu Library, NCPUL, Punjab e-Library) before adding them or populating verified records into `catalogue_builder/curated/urdu.json`. (Do not scrape them.)
+- [ ] Enable **GitHub Pages** (`Settings -> Pages -> Source: GitHub Actions`) on `ahmed-arif-cs/BookVerse`, run the `.github/workflows/build_catalogue.yml` workflow once, and verify or update `CATALOGUE_BASE_URL` in `app/src/main/java/com/agcompanies/bookverse/features/catalogue/data/CatalogueConfig.kt`.
+- [ ] Replace the placeholder `COPYRIGHT_REPORT_EMAIL` (`copyright-placeholder@bookverse.example`) in `app/src/main/java/com/agcompanies/bookverse/features/catalogue/data/CatalogueConfig.kt` with a monitored copyright/takedown email address before release.
+- [ ] Review the new Phase 8 Urdu UI strings (`offline_cached_catalogue_banner` and `report_copyright_*`) in `app/src/main/res/values-ur/strings.xml` with a native Urdu reader.
+- [ ] Commit and push the Phase 7/8 files (`Phase 8: Catalogue Builder & Real Content Pipeline`) from a local git clone of `ahmed-arif-cs/BookVerse` (the `.git` directory was absent in this build container).
+- [ ] Have a lawyer / qualified human reviewer review and finalize the DRAFT English & Urdu Writer Agreement text in `docs/WRITER_DESIGN.md` and `app/src/main/res/values*/strings.xml` (`writer_agreement_body`) before accepting public writer submissions.
+- [ ] Replace the placeholder `WRITER_SUBMISSION_EMAIL` (`submissions-placeholder@bookverse.example`) in `app/src/main/java/com/agcompanies/bookverse/features/catalogue/data/CatalogueConfig.kt` with a monitored writer submission email inbox before release.
+- [ ] Review all new Phase 9 Urdu UI strings (`writer_*`) in `app/src/main/res/values-ur/strings.xml` with a native Urdu reader.
+- [ ] Commit and push Phase 9 changes (`Phase 9: Writer Submission`) from a local git clone of `ahmed-arif-cs/BookVerse` (the `.git` directory was absent in this build container).
+- [ ] **KEYSTORE & PLAY APP SIGNING (CRITICAL):** Back up `bookverse-upload.keystore` and `key.properties` to secure offline storage immediately (NEVER commit them to Git). Before building for Google Play upload, wire `key.properties` into `app/build.gradle.kts` `signingConfigs.release` in your local clone (outside this build sandbox) and enroll in **Google Play App Signing**.
+- [ ] **PLAY STORE & LEGAL REVIEW:** Have a human reviewer / lawyer review the `[DRAFT]` Store listing, Data Safety answers, Privacy Policy text, Content Rating notes, and Copyright/Takedown procedure in `docs/PLAY_STORE.md`, and verify current requirements on the official pages listed there:
+  - Data Safety: https://support.google.com/googleplay/android-developer/answer/10787469
+  - Target API / AAB: https://developer.android.com/google/play/requirements/target-api
+  - Content Rating (IARC): https://support.google.com/googleplay/android-developer/answer/9859655
+  - IP / DMCA & UGC: https://support.google.com/googleplay/android-developer/answer/9888072
+- [ ] **FINAL BRANDING ICON & SPLASH:** Copy the official `BookVerse_Mint_Emblem.png` into `assets/branding/`, regenerate the adaptive icon/splash layers preserving its exact artwork, and remove the `LOGO PLACEHOLDER` text in `BookVerseShell.kt`.
+- [ ] **MANUAL DEVICE QA & SECURITY CHECKS:** Run every scenario in `docs/MANUAL_TEST.md` on a physical Android device (plus at least one low-RAM phone), enable GitHub Dependabot alerts for dependency advisories, and in your local git clone verify `git check-ignore -v bookverse-upload.keystore key.properties`, scan git commit history for secrets, push Phase 10, and ONLY create git tag `v1.0.0` after all `RELEASE READINESS` blockers are resolved.

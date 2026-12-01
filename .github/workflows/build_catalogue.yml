@@ -1,0 +1,113 @@
+name: Build and Publish BookVerse Catalogue
+
+on:
+  schedule:
+    # Weekly build every Sunday at 04:00 UTC
+    - cron: "0 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      gutendex_target:
+        description: "Maximum Gutendex books to include"
+        required: false
+        default: "3000"
+      ia_comics_target:
+        description: "Maximum Internet Archive comics to include"
+        required: false
+        default: "40"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: catalogue_builder/requirements.txt
+
+      - name: Install Python dependencies
+        run: python -m pip install -r catalogue_builder/requirements.txt
+
+      - name: Run catalogue builder unit tests
+        run: python -m unittest discover -s catalogue_builder/tests -v
+
+      - name: Build unified catalogue.json
+        env:
+          GUTENDEX_TARGET: ${{ inputs.gutendex_target || '3000' }}
+          IA_COMICS_TARGET: ${{ inputs.ia_comics_target || '40' }}
+        run: |
+          python -m catalogue_builder.build \
+            --output dist/catalogue.json \
+            --report dist/build_report.json \
+            --gutendex-target "$GUTENDEX_TARGET" \
+            --ia-comics-target "$IA_COMICS_TARGET" \
+            --delay-sec 0.5 \
+            --strict-sources
+
+      - name: Validate generated catalogue
+        run: python -m catalogue_builder.validator dist/catalogue.json
+
+      - name: Prepare GitHub Pages bundle and verify size limits
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          dist = Path("dist")
+          report = json.loads((dist / "build_report.json").read_text(encoding="utf-8"))
+          cat_size = (dist / "catalogue.json").stat().st_size
+          gz_size = (dist / "catalogue.json.gz").stat().st_size
+          # GitHub Pages published site limit is 1 GB; fail safely well below that (100 MB)
+          total_bytes = sum(p.stat().st_size for p in dist.rglob("*") if p.is_file())
+          assert total_bytes < 100 * 1024 * 1024, f"Pages artifact too large: {total_bytes} bytes"
+
+          html = f"""<!doctype html>
+          <html lang="en">
+          <head><meta charset="utf-8"><title>BookVerse Catalogue Feed</title></head>
+          <body>
+            <h1>BookVerse Unified Catalogue</h1>
+            <p>Generated at: {report.get("generatedAt")}</p>
+            <p>Total books: {report.get("counts", {}).get("total")}</p>
+            <ul>
+              <li><a href="catalogue.json">catalogue.json</a> ({cat_size} bytes)</li>
+              <li><a href="catalogue.json.gz">catalogue.json.gz</a> ({gz_size} bytes)</li>
+              <li><a href="build_report.json">build_report.json</a></li>
+            </ul>
+          </body>
+          </html>
+          """
+          (dist / "index.html").write_text(html, encoding="utf-8")
+          print(f"Pages artifact size: {total_bytes} bytes")
+          PY
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
