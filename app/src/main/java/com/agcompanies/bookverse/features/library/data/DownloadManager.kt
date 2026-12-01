@@ -73,14 +73,7 @@ class DownloadManager(
             )
             onProgress(initialProgress)
 
-            val requestBuilder = Request.Builder().url(book.fileUrl)
-            if (existingBytes > 0L) {
-                requestBuilder.header("Range", "bytes=$existingBytes-")
-            }
-            val call = client.newCall(requestBuilder.build())
-            activeCalls[book.id] = call
-
-            call.execute().use { response ->
+            executeWithFallback(book, existingBytes).use { response ->
                 val code = response.code
                 if (code != 200 && code != 206) {
                     throw FileValidationException("Download failed with HTTP $code.")
@@ -233,6 +226,41 @@ class DownloadManager(
         )
     }
 
+    private fun downloadUrlCandidates(book: Book): List<String> {
+        val match = GUTENBERG_EBOOK_URL.matchEntire(book.fileUrl.trim()) ?: return listOf(book.fileUrl)
+        val id = match.groupValues[1]
+        return listOf(
+            book.fileUrl,
+            "https://www.gutenberg.org/cache/epub/$id/pg$id-images.epub",
+            "https://www.gutenberg.org/cache/epub/$id/pg$id.epub",
+        )
+    }
+
+    private fun executeWithFallback(book: Book, existingBytes: Long): okhttp3.Response {
+        val urls = if (existingBytes > 0L) listOf(book.fileUrl) else downloadUrlCandidates(book)
+        val attempts = if (urls.size > 1) 2 else 1
+        var last: okhttp3.Response? = null
+        for (url in urls) {
+            for (attempt in 0 until attempts) {
+                last?.close()
+                val builder = Request.Builder()
+                    .url(url)
+                    .header("User-Agent", USER_AGENT)
+                if (existingBytes > 0L) {
+                    builder.header("Range", "bytes=$existingBytes-")
+                }
+                val call = client.newCall(builder.build())
+                activeCalls[book.id] = call
+                val response = call.execute()
+                if (response.code == 200 || response.code == 206) return response
+                last = response
+                if (response.code !in 500..599 && response.code != 429) break
+                Thread.sleep(1500)
+            }
+        }
+        return last!!
+    }
+
     private fun validateContentType(rawHeader: String?, format: BookFormat) {
         val contentType = rawHeader?.split(';')?.firstOrNull()?.trim()?.lowercase() ?: return
         if (contentType == "application/octet-stream" || contentType == "binary/octet-stream") return
@@ -251,6 +279,10 @@ class DownloadManager(
     }
 
     companion object {
+        private const val USER_AGENT = "BookVerse-Android/1.0 (+https://github.com/ahmed-arif-cs/BookVerse)"
+        private val GUTENBERG_EBOOK_URL =
+            Regex("^https://www\\.gutenberg\\.org/ebooks/(\\d+)\\.epub.*$")
+
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(45, TimeUnit.SECONDS)

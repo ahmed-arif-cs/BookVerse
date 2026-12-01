@@ -1,5 +1,9 @@
 package com.agcompanies.bookverse.app
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.Image
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -534,20 +538,14 @@ private fun BookVerseDrawerContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.Medium),
             ) {
-                Surface(
-                    shape = RoundedCornerShape(AppRadii.Card),
-                    color = AppColors.Secondary,
-                    border = BorderStroke(1.dp, AppColors.Border),
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.MenuBook,
-                            contentDescription = stringResource(R.string.logo_placeholder),
-                            tint = AppColors.DeepTeal,
-                        )
-                    }
-                }
+                Image(
+                    painter = painterResource(R.drawable.bookverse_logo),
+                    contentDescription = stringResource(R.string.app_name),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(AppRadii.Card)),
+                )
                 Column {
                     Text(
                         text = stringResource(R.string.app_name),
@@ -556,13 +554,6 @@ private fun BookVerseDrawerContent(
                     Text(
                         text = stringResource(R.string.app_tagline),
                         style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        text = stringResource(R.string.logo_placeholder),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = AppColors.PrimaryDark,
-                            letterSpacing = 0.8.sp,
-                        ),
                     )
                 }
             }
